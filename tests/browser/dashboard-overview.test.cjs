@@ -13,7 +13,11 @@ function load(t, lang = "en", browserStorage = {}) {
   const dom = new JSDOM(html, { url: "http://localhost/", runScripts: "outside-only" });
   t.after(() => dom.window.close());
   const { window } = dom;
-  window.scrollTo = () => {};
+  const scrolls = [];
+  window.scrollTo = options => scrolls.push([window, { ...options }]);
+  window.HTMLElement.prototype.scrollIntoView = function (options) {
+    scrolls.push([this, { ...options }]);
+  };
   window.localStorage.setItem("coukab-lang", lang);
   for (const [key, value] of Object.entries(browserStorage)) {
     window.localStorage.setItem(key, JSON.stringify(value));
@@ -42,7 +46,7 @@ function load(t, lang = "en", browserStorage = {}) {
     window.addNotice = toast;
     window.drawStatus = () => {};
   `);
-  return { window, doc: window.document, calls };
+  return { window, doc: window.document, calls, scrolls };
 }
 
 const settled = () => new Promise(resolve => setImmediate(resolve));
@@ -57,7 +61,7 @@ const snapshot = () => ({
 
 test("overview pause and advanced settings retain the home context in English and Farsi", async t => {
   for (const lang of ["en", "fa"]) {
-    const { window, doc, calls } = load(t, lang);
+    const { window, doc, calls, scrolls } = load(t, lang);
     const $ = selector => doc.querySelector(selector);
     window.receiveStatus(snapshot());
     assert.equal(doc.documentElement.dir, lang === "fa" ? "rtl" : "ltr");
@@ -71,14 +75,51 @@ test("overview pause and advanced settings retain the home context in English an
     assert.deepEqual(calls.at(-1), ["/api/vacuum/action", { action: "pause" }]);
     const advanced = $("#statVacuum [data-i18n='advanced_settings']");
     advanced.focus();
+    Object.defineProperty(window, "scrollY", { value: 120 });
     doc.activeElement.click();
     assert.equal(doc.activeElement, $("#s20Details summary"));
+    assert.deepEqual(scrolls.at(-1), [doc.activeElement, { block: "start" }]);
     assert.equal($("#s20Details").open, true);
     assert.equal($("#cleaningAirCard").classList.contains("tab-hidden"), true);
     $("[data-tab='home']").click();
     assert.equal(doc.activeElement, advanced);
+    assert.deepEqual(scrolls.slice(-2), [
+      [window, { top: 120, behavior: "instant" }],
+      [advanced, { block: "nearest" }],
+    ]);
     await settled();
   }
+});
+
+test("navigation moves focus from the bottom bar into the active view", t => {
+  const { window, doc, scrolls } = load(t);
+  const $ = selector => doc.querySelector(selector);
+  assert.equal(doc.activeElement, doc.body);
+  assert.equal(scrolls.length, 0);
+
+  const lights = $("[data-tab='lights']");
+  lights.focus();
+  lights.click();
+  assert.equal(doc.activeElement, $("#lightsCard h2"));
+  assert.equal(lights.getAttribute("aria-current"), "page");
+
+  const home = $("[data-tab='home']");
+  home.focus();
+  home.click();
+  assert.equal(doc.activeElement, $(".dashboard"));
+  assert.equal(lights.hasAttribute("aria-current"), false);
+
+  window.receiveStatus(snapshot());
+  const air = $("[data-overview-device='air']");
+  air.click();
+  assert.equal(doc.activeElement, $("#airCard h2"));
+  assert.deepEqual(scrolls.at(-1), [doc.activeElement, { block: "start" }]);
+  home.click();
+  assert.equal(doc.activeElement, air);
+
+  lights.click();
+  home.click();
+  assert.equal(doc.activeElement, $("#attentionTitle"));
 });
 
 test("actionable notices retain focus and status feedback coalesces during rapid actions", async t => {
@@ -165,5 +206,6 @@ test("keyboard help is built from live bindings and preferences persist", async 
     altKey: true, shiftKey: true, code: "KeyR", key: "R", bubbles: true,
   }));
   assert.equal(doc.querySelector("[data-tab='rooms']").getAttribute("aria-current"), "page");
+  assert.equal(doc.activeElement, doc.querySelector("#roomCard h2"));
   await settled();
 });

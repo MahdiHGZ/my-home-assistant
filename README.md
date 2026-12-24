@@ -176,8 +176,8 @@ A live, high-performance dashboard featuring a modern minimal glassmorphic desig
 
 *   **Real-time Synchronization (SSE):** Utilizes Server-Sent Events (`/api/events`) to stream status snapshots instantly to all connected clients when changes occur (including keypad actions), with automatic fallback to 5s polling.
 *   **Optimistic UI & Low Latency:** Buttons dim during requests, and purifier toggles transition optimistically for immediate visual feedback.
-*   **Mobile Viewport Optimization:** A floating bottom tab bar navigation dynamically partitions controls into *Home*, *Lights*, *Devices* (Vacuum + Purifier), *Camera*, and *Khatoon Chat* views to avoid scrolling fatigue.
-*   **Desktop Viewport Adaptation:** Displays a unified dashboard view with a sticky sidebar on the left and a responsive multi-column layout on the right.
+*   **Phones** — Tap a device name or status on Home to open its controls. The bottom bar switches between Home, Lights, Devices, Camera, Rooms and optional chat. In Devices, use the button beside the heading to jump between the vacuum and air purifier.
+*   **Desktop** — At 960 CSS pixels and wider, navigation moves to a side rail and Devices shows the vacuum and purifier side by side. The phone and desktop stylesheets share the same controls, so resizing the window preserves in-progress edits.
 *   **Progressive Web App (PWA):** Includes PWA support (`manifest.webmanifest`, `icon.svg`, `sw.js`) with a service worker that revalidates the dashboard on load and caches the shell for offline access. "Add to Home Screen" launches the UI in full-screen.
 *   **A11y & Localization:** Features a full English/Farsi localization toggle (FA/EN button, RTL layout alignment, translated labels and device states) persisted in `localStorage`, along with `aria-label` tags for screen readers.
 *   **Lights** — tap individual bulbs (I1–I6) to target a subset, scenes

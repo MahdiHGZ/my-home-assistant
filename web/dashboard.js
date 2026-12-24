@@ -2,6 +2,7 @@
 
 const dashboardUI = (() => {
   const labels = {
+    navigation: ["Main navigation", "ناوبری اصلی"],
     attention: ["Needs attention", "نیاز به توجه"],
     details: ["Details", "جزئیات"],
     stale_readings: ["Readings may be out of date", "ممکن است داده‌ها قدیمی باشند"],
@@ -181,9 +182,9 @@ const dashboardUI = (() => {
     return button;
   }
 
-  function routeDevice(device, bulb) {
+  function routeDevice(device, bulb, source) {
     if (bulb) selectBulbs([bulb]);
-    showTab(...routes[device]);
+    showTab(...routes[device], source);
   }
 
   function selectBulbs(bulbs) {
@@ -452,11 +453,11 @@ const dashboardUI = (() => {
     }
     applyPreferences();
     document.querySelectorAll("[data-overview-device]").forEach(button => {
-      button.onclick = () => routeDevice(button.dataset.overviewDevice);
+      button.onclick = () => routeDevice(button.dataset.overviewDevice, null, button);
     });
-    const advanced = actionButton(t("advanced_settings"), () => {
+    const advanced = actionButton(t("advanced_settings"), event => {
       $("#s20Details").open = true;
-      showTab("appliances", "#s20Details summary");
+      showTab("appliances", "#s20Details summary", event.currentTarget);
     });
     advanced.dataset.i18n = "advanced_settings";
     $("#statVacuum .overview-actions").append(advanced);
@@ -466,7 +467,7 @@ const dashboardUI = (() => {
       const key = event.code.startsWith("Key") ? event.code.slice(3) : event.key.toUpperCase();
       if (!shortcutTabs[key]) return;
       event.preventDefault();
-      showTab(shortcutTabs[key], `.nav-tab[data-tab="${shortcutTabs[key]}"]`);
+      showTab(shortcutTabs[key]);
     });
     for (const [key, tab] of Object.entries(shortcutTabs)) {
       $(`.nav-tab[data-tab="${tab}"]`).setAttribute("aria-keyshortcuts", `Alt+Shift+${key}`);

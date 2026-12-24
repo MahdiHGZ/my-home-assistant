@@ -1,4 +1,4 @@
-/* Exercise a phone-sized browser against the real demo HTTP server. */
+/* Exercise touch and wide-screen layouts against the real demo HTTP server. */
 const assert = require("node:assert/strict");
 const {spawn} = require("node:child_process");
 const {once} = require("node:events");
@@ -6,13 +6,101 @@ const {createInterface} = require("node:readline");
 const {resolve} = require("node:path");
 const {chromium} = require("playwright-core");
 
+// A page can fit the viewport while a card's overflow hides its own controls.
+async function checkControls(page) {
+  const issues = await page.evaluate(() => {
+    const errors = [];
+    if (document.documentElement.scrollWidth > innerWidth) errors.push("page overflow");
+    const targets = "button, a.pill, a.img-btn, input[type=range], select, summary";
+    for (const el of document.querySelectorAll(targets)) {
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const label = el.id || el.textContent.trim() || el.className;
+      const bounds = el.closest(".card, header, nav")?.getBoundingClientRect();
+      if (bounds && (box.left < bounds.left - 1 || box.right > bounds.right + 1)) {
+        errors.push(label + " clipped");
+      }
+      if (innerWidth <= 600 && (box.height < 43.5 || box.width < 43.5)) errors.push(label + " undersized");
+    }
+    return errors;
+  });
+  assert.deepEqual(issues, []);
+}
+
+async function checkPhone(page) {
+  const nav = name => page.locator(`[data-tab="${name}"]`);
+  const home = nav("home");
+  await checkControls(page);
+  await page.locator('[data-overview-device="air"]').tap();
+  assert.ok(await page.evaluate(() => {
+    const heading = document.querySelector("#airCard h2");
+    const top = heading.getBoundingClientRect().top;
+    return document.activeElement === heading && top >= document.querySelector("header").getBoundingClientRect().bottom
+      && top < document.querySelector("nav").getBoundingClientRect().top;
+  }), "Purifier opens in view with heading focus");
+  await page.locator("#airCard .device-jump").tap();
+  assert.ok(await page.locator("#vacuumCard h2").evaluate(el => el === document.activeElement));
+  assert.ok(await page.evaluate(() => document.querySelector(".dpad .left").getBoundingClientRect().x
+    < document.querySelector(".dpad .right").getBoundingClientRect().x));
+  await checkControls(page);
+
+  for (const tab of ["lights", "rooms", "camera"]) {
+    await nav(tab).tap();
+    if (tab === "rooms") {
+      const controls = page.locator(".room-device .btn-row").first();
+      await controls.waitFor();
+      assert.ok(await controls.evaluate(row => [...row.children].every(button =>
+        button.offsetTop === row.firstElementChild.offsetTop)), "Room controls stay together");
+    }
+    await page.locator("main details:visible").evaluateAll(items => items.forEach(item => item.open = true));
+    await checkControls(page);
+  }
+  const del = page.locator("#momentGallery .del").first();
+  assert.ok(await del.evaluate(button => {
+    const color = () => getComputedStyle(button).backgroundColor;
+    const before = color();
+    button.dispatchEvent(new PointerEvent("pointerdown"));
+    const holding = color();
+    button.dispatchEvent(new PointerEvent("pointercancel"));
+    return before !== holding && before === color();
+  }), "Camera delete has a visible, cancellable hold cue");
+  await home.tap();
+}
+
+async function checkDesktop(page) {
+  await page.locator("[data-tab='appliances']").tap();
+  await page.setViewportSize({width:1280, height:800});
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("nav")).flexDirection === "column");
+  await checkControls(page);
+  assert.ok(await page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const nav = box("nav"), main = box("main");
+    const air = box("#airCard"), vacuum = box("#vacuumCard");
+    const rail = document.documentElement.dir === "rtl" ? nav.left >= main.right : nav.right <= main.left;
+    return rail && air.top === vacuum.top && (air.right <= vacuum.left || vacuum.right <= air.left);
+  }), "Desktop rail and both appliances fit side by side");
+  for (const [tab, left, right] of [
+    ["lights", ".lighting-targets", ".lighting-controls"],
+    ["camera", ".camera-controls", ".camera-media"],
+  ]) {
+    await page.locator(`[data-tab="${tab}"]`).tap();
+    await checkControls(page);
+    assert.ok(await page.evaluate(([a, b]) => {
+      const first = document.querySelector(a).getBoundingClientRect();
+      const second = document.querySelector(b).getBoundingClientRect();
+      return first.top === second.top && (first.right <= second.left || second.right <= first.left);
+    }, [left, right]), tab + " uses both desktop columns");
+  }
+  await page.locator("[data-tab='home']").tap();
+}
+
 async function verify() {
   const server = spawn(process.env.COUKAB_PYTHON || "python", ["main.py","--demo","--web-port","0"],
     {cwd:resolve(__dirname,"../.."), stdio:["ignore","ignore","pipe"]});
   const exited = once(server,"exit");
   const lines = createInterface({input:server.stderr});
   let browser;
-  const deadline = setTimeout(()=>server.kill(),45000);
+  const deadline = setTimeout(()=>server.kill(),90000);
   try {
     let url;
     for await (const line of lines) {
@@ -21,7 +109,8 @@ async function verify() {
     }
     assert.ok(url,"The hardware-free demo started");
     browser = await chromium.launch(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:"chrome"});
-    const page = await browser.newPage({viewport:{width:320,height:740},isMobile:true,hasTouch:true});
+    const page = await browser.newPage({viewport:{width:320,height:740},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+    await page.route("https://fonts.googleapis.com/**", route => route.abort());
     await page.goto(url);
     await page.waitForFunction(()=>document.querySelector("#statVacuum .stat-line").textContent.includes("94"));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
@@ -32,13 +121,19 @@ async function verify() {
     await pause.press("Enter");
     await page.waitForFunction(()=>document.querySelector("#statVacuum .stat-line").textContent.includes("Paused"));
     const advanced = page.locator("#statVacuum [data-i18n='advanced_settings']");
+    await checkControls(page);
     await advanced.press("Enter");
     assert.equal(await page.evaluate(()=>document.activeElement.closest("details")?.id),"s20Details");
     await page.locator("[data-tab='home']").tap();
     assert.equal(await advanced.evaluate(el=>el===document.activeElement),true);
+    await checkPhone(page);
     await page.locator("#langBtn").tap();
     assert.deepEqual(await page.evaluate(()=>[document.documentElement.dir,document.documentElement.scrollWidth]),["rtl",320]);
-    console.log("Verified phone viewport, keyboard pause and device details, touch navigation and RTL.");
+    await checkPhone(page);
+    await checkDesktop(page);
+    await page.locator("#langBtn").click();
+    await checkDesktop(page);
+    console.log("Verified English and Farsi controls, touch targets, keyboard focus and desktop layout.");
   } finally {
     clearTimeout(deadline);
     if (browser) await browser.close();

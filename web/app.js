@@ -19,6 +19,7 @@ let chatMessagesSent = 0;
 // --- icons (Lucide-style, inlined so the page works fully offline) ----------
 
 const ICONS = {
+  rooms: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M11 3v18M11 12h10"/>',
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
@@ -192,6 +193,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
   $("#langBtn").textContent = lang === "fa" ? "EN" : "FA";
+  $("#liveText").textContent = t($("#liveDot").classList.contains("err") ? "offline" : "live");
   if (caps) {
     buildDynamic();
     if (lastStatus) renderAll(lastStatus);
@@ -509,12 +511,10 @@ function buildDynamic() {
 function setStat(id, line, off) {
   const card = $(id);
   const el = card.querySelector(".stat-line");
-  if (el.textContent !== line && el.textContent !== "—") {
-    el.classList.remove("bump");
-    void el.offsetWidth;
-    el.classList.add("bump");
+  if (el.textContent !== line) {
+    if (el.textContent !== "—") el.classList.add("bump");
+    el.textContent = line;
   }
-  el.textContent = line;
   card.classList.toggle("off", !!off);
 }
 
@@ -773,7 +773,8 @@ function renderAll(s) {
 
 function setLive(ok) {
   $("#liveDot").className = `live-dot ${ok ? "ok" : "err"}`;
-  $("#liveText").textContent = ok ? t("live") : t("offline");
+  const label = ok ? t("live") : t("offline");
+  if ($("#liveText").textContent !== label) $("#liveText").textContent = label;
 }
 
 async function pollStatus() {
@@ -1401,11 +1402,14 @@ function wireHousehold(actions) {
   };
 }
 
-// --- tab routing for mobile bottom nav ---------------------------------------
+// --- dashboard navigation ---------------------------------------
 
 function initTabs() {
-  let current = "home", homeScroll = 0, homeFocus = null;
+  let current, homeScroll = 0, homeFocus = null;
   const tabs = document.querySelectorAll(".nav-tab");
+  $(".dashboard").addEventListener("animationend", event => {
+    if (event.animationName === "bump") event.target.classList.remove("bump");
+  });
   const cards = {
     home: ["#overviewAttention", ".dashboard", "#cleaningAirCard", "#panelAlertCard", "#routinesCard", "#preferencesCard"],
     lights: ["#lightsCard"],
@@ -1415,10 +1419,12 @@ function initTabs() {
     chat: ["#assistantCard"]
   };
 
-  function showTab(tabName, focusSelector) {
+  function showTab(tabName, focusSelector, source) {
+    const initializing = current === undefined;
+    const deepLink = focusSelector ? $(focusSelector) : null;
     if (current === "home" && tabName !== "home") {
       homeScroll = window.scrollY;
-      homeFocus = document.activeElement;
+      homeFocus = source;
     }
     const returning = current !== "home" && tabName === "home";
     current = tabName;
@@ -1448,17 +1454,23 @@ function initTabs() {
       });
     });
     
-    window.scrollTo({ top: returning ? homeScroll : 0, behavior: "instant" });
-    if (returning && homeFocus?.isConnected && homeFocus !== document.body) {
+    if (initializing) return;
+    if (returning && homeFocus?.isConnected && !homeFocus.closest("[hidden], .hidden, :disabled")) {
+      window.scrollTo({ top: homeScroll, behavior: "instant" });
       homeFocus.focus({ preventScroll: true });
-    } else if (focusSelector) {
-      const destination = $(focusSelector);
-      if (destination) {
-        if (!destination.matches("button, a, summary, input, select")) destination.setAttribute("tabindex", "-1");
-        destination.focus();
-        destination.scrollIntoView?.({ block: "nearest" });
-      }
+      homeFocus.scrollIntoView?.({ block: "nearest" });
+      return;
     }
+
+    const destination = deepLink || (tabName === "home"
+      ? $("#overviewAttention:not([hidden]) h2") || $(".dashboard")
+      : $(`${cards[tabName][0]} h2`));
+    if (destination) {
+      if (!destination.matches("button, a, summary, input, select")) destination.setAttribute("tabindex", "-1");
+      destination.focus({ preventScroll: true });
+    }
+    if (deepLink) deepLink.scrollIntoView?.({ block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   tabs.forEach(btn => {
@@ -1467,6 +1479,9 @@ function initTabs() {
     });
   });
 
+  document.querySelectorAll(".device-jump").forEach(button => {
+    button.onclick = () => showTab("appliances", `#${button.getAttribute("aria-controls")} h2`);
+  });
   showTab("home");
   return showTab;
 }
