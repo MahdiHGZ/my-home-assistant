@@ -6,23 +6,33 @@ on:
 
 jobs:
   python-and-web:
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
           cache: pip
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: python -m pip install --upgrade pip
-      - run: pip install -r requirements.txt ruff mypy
+      - run: pip install uv==0.13.9
+      - run: uv sync --locked
+      - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - run: python -c "from miio.miot_device import MiotDevice"
       - run: ruff check .
       - run: mypy miot_base.py tooling.py
-      - run: python -m compileall -q .
+      - run: python -m compileall -q -x "/[.]venv/" .
       - run: python -m unittest discover -s tests -v
       - run: node --check web/app.js
+      - run: npm ci --prefix tests/browser
+      - run: node --test tests/browser/*.test.cjs
+      - if: matrix.python == '3.12'
+        run: node tests/browser/mobile.cjs
 
   firmware-host:
     runs-on: ubuntu-latest
@@ -32,6 +42,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python tuch_controller/render_preview.py
+      - run: PYTHONPATH=. python tests/panel_fixture.py | tuch_controller/tools/host_preview/build/preview --verify-status
 
   firmware-esp32:
     runs-on: ubuntu-latest
@@ -43,3 +54,19 @@ jobs:
       - run: pip install platformio
       - run: cp tuch_controller/secrets.h.example tuch_controller/secrets.h
       - run: platformio run
+
+  home-assistant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.13.9 && uv sync --locked --no-dev
+      - run: python tests/integration/start_ha.py "$RUNNER_TEMP/coukab-ha"
+      - run: docker run -d --name coukab-mosquitto -p 127.0.0.1:1883:1883 -v "$RUNNER_TEMP/coukab-ha/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" eclipse-mosquitto:2
+      - run: docker run -d --network host --name coukab-ha -v "$RUNNER_TEMP/coukab-ha:/config" ghcr.io/home-assistant/home-assistant:2026.10.0
+      - run: PYTHONPATH=. .venv/bin/python tests/integration/home_assistant.py
+      - if: failure()
+        run: docker logs --tail 100 coukab-ha

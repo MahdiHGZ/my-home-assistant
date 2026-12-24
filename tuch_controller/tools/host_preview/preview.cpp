@@ -9,6 +9,7 @@
 // ============================================================================
 #include <string>
 #include <cstdio>
+#include <cassert>
 #include <cstdint>
 #include <cstddef>
 #include <vector>
@@ -29,6 +30,7 @@ void loadConfig();
 void saveConfig();
 
 // Pull in the entire firmware (drawing code, state, globals, the `tft` object).
+#define COUKAB_HOST_PREVIEW
 #include "../../tuch_controller.ino"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -87,6 +89,41 @@ static void sampleState() {
 int main(int argc, char** argv) {
   std::string out = (argc > 1) ? argv[1] : "preview";
 
+  // Exercise the transfer guards with the same uint32_t clock used on the panel.
+  const auto gen = imageGeneration.load();
+  assert(validImageResponse(200, 80, "application/octet-stream", 80));
+  assert(!validImageResponse(200, 79, "application/octet-stream", 80));
+  assert(!validImageResponse(200, 81, "application/octet-stream", 80));
+  assert(!validImageResponse(200, 80, "application/json", 80));
+  assert(imageTransferActive(gen, UINT32_MAX - 5, 2, 10));
+  assert(!imageTransferActive(gen, UINT32_MAX - 5, 5, 10));
+  invalidateImages();
+  assert(!imageTransferActive(gen, 0, 1, 10));
+
+  if (out == "--verify-status") {
+    char line[4096];
+    assert(fgets(line, sizeof(line), stdin));
+    applyStatusJson(String(line));
+    assert(st.valid && st.vacBattery == 77 && st.pm25 == 18 && st.serverHour == 21);
+    assert(st.lightsAvail && st.bulbsOn == 1 && curBrightness == 63);
+    int16_t x, y;
+    ts.sample = TS_Point(tsMinX, tsMaxY, TOUCH_MIN_PRESSURE);
+    assert(getTouchPoint(x,y) && x == 0 && y == 0);
+    ts.sample = TS_Point(tsMaxX, tsMinY, TOUCH_MIN_PRESSURE);
+    assert(getTouchPoint(x,y) && x == SCREEN_W - 1 && y == SCREEN_H - 1);
+    ts.sample.z = TOUCH_MIN_PRESSURE - 1;
+    assert(!getTouchPoint(x,y));
+    ApiJob job{};
+    apiQueue = xQueueCreate(2, sizeof(ApiJob));
+    job.type = JOB_STATUS; assert(enqueueJob(job));
+    job.type = JOB_POST; assert(enqueueJob(job));
+    assert(!enqueueJob(job));
+    dropQueuedStatusJobs();
+    assert(uxQueueMessagesWaiting(apiQueue) == 1);
+    assert(xQueueReceive(apiQueue, &job, 0) == pdTRUE && job.type == JOB_POST);
+    delete apiQueue;
+    return 0;
+  }
   tft.setRotation(1);   // landscape 320x240 — the firmware does this in setup()
   tft.cp437(true);      // match setup(): degree (0xF8) / micro (0xE6) glyphs
   applyTheme(true);     // dark palette -> COL_* runtime vars
