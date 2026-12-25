@@ -72,14 +72,13 @@
             <button class="stat-link" data-overview-device="lights" aria-describedby="lightsStatus">
               <span class="stat-icon" data-icon="bulb"></span>
               <span class="stat-body">
-                <span data-i18n="lights">Lights</span>
+                <span class="stat-name"><span data-i18n="lights">Lights</span><i data-icon="chevron-right"></i></span>
                 <span class="stat-line" id="lightsStatus">—</span>
               </span>
-              <i data-icon="chevron-right"></i>
             </button>
           </h3>
           <div class="btn-row wrap overview-actions">
-            <button class="pill" id="overviewScene"></button>
+            <button class="pill" id="overviewScene" hidden><i data-icon="sparkles"></i><span></span></button>
           </div>
         </article>
         <article class="card stat" id="statVacuum">
@@ -87,15 +86,15 @@
             <button class="stat-link" data-overview-device="vacuum" aria-describedby="vacuumStatus">
               <span class="stat-icon" data-icon="vacuum"></span>
               <span class="stat-body">
-                <span data-i18n="vacuum">Vacuum</span>
+                <span class="stat-name"><span data-i18n="vacuum">Vacuum</span><i data-icon="chevron-right"></i></span>
                 <span class="stat-line" id="vacuumStatus">—</span>
               </span>
-              <i data-icon="chevron-right"></i>
             </button>
           </h3>
           <div class="btn-row wrap overview-actions">
-            <button hidden class="pill" id="overviewPause" data-vac="pause" data-i18n="pause">Pause</button>
-            <button hidden class="pill" id="overviewDock" data-vac="dock" data-i18n="dock">Dock</button>
+            <button hidden class="pill" id="overviewPause" data-vac="pause" data-i18n-label="pause"><i data-icon="pause"></i></button>
+            <button hidden class="pill" id="overviewDock" data-vac="dock" data-i18n-label="dock"><i data-icon="home"></i></button>
+            <button class="pill" id="overviewAdvanced" data-i18n-label="advanced_settings"><i data-icon="sliders"></i></button>
           </div>
         </article>
         <article class="card stat" id="statAir">
@@ -103,25 +102,24 @@
             <button class="stat-link" data-overview-device="air" aria-describedby="airStatus">
               <span class="stat-icon" data-icon="wind"></span>
               <span class="stat-body">
-                <span data-i18n="air">Air</span>
+                <span class="stat-name"><span data-i18n="air">Air</span><i data-icon="chevron-right"></i></span>
                 <span class="stat-line" id="airStatus">—</span>
               </span>
-              <i data-icon="chevron-right"></i>
             </button>
           </h3>
           <div class="btn-row wrap overview-actions">
-            <button class="pill" id="overviewAirPower" data-air-power="on"></button>
+            <button class="pill" id="overviewAirPower" data-air-power="on" hidden><i data-icon="power"></i></button>
           </div>
         </article>
         <article class="card stat" id="statCamera">
           <h3>
-            <button class="stat-link" data-overview-device="camera" aria-describedby="cameraStatus">
+            <button class="stat-link" data-overview-device="camera" aria-describedby="cameraStatus captureCount">
               <span class="stat-icon" data-icon="camera"></span>
               <span class="stat-body">
-                <span data-i18n="camera">Camera</span>
+                <span class="stat-name"><span data-i18n="camera">Camera</span><i data-icon="chevron-right"></i></span>
                 <span class="stat-line" id="cameraStatus">—</span>
               </span>
-              <i data-icon="chevron-right"></i>
+              <span id="captureCount" class="capture-count" hidden><i data-icon="photos"></i><bdi></bdi><span class="sr-only"></span></span>
             </button>
           </h3>
         </article>
@@ -129,7 +127,12 @@
 
       <section class="card" id="cleaningAirCard">
         <details id="cleaningAirDetails">
-          <summary data-xiaomi="coordination">Vacuum and air purifier routine</summary>
+          <summary>
+            <i data-icon="vacuum"></i><i data-icon="wind"></i>
+            <span data-xiaomi="coordination">Vacuum and air purifier routine</span>
+            <span id="cleaningAirSummary"></span>
+            <i data-icon="chevron-down"></i>
+          </summary>
           <p id="cleaningAirState" aria-live="polite"></p>
           <form id="cleaningAirForm" hidden>
             <div class="control-row">
@@ -147,14 +150,13 @@
             <button type="submit" class="pill" data-xiaomi="save">Save</button>
           </form>
         </details>
-        <p id="cleaningAirSummary" class="readout"></p>
       </section>
 
       <section class="card" id="routinesCard">
-        <div class="card-head"><h2 data-i18n="routines">Routines</h2></div>
+        <div class="card-head"><h2><i data-icon="schedule"></i><span data-i18n="routines">Routines</span></h2></div>
         <div id="routineList"></div>
         <details id="routineEditor">
-          <summary data-i18n="edit_routine">Create or edit a routine</summary>
+          <summary><i data-icon="plus"></i><span data-i18n="edit_routine">Create or edit</span></summary>
           <form id="routineForm">
             <label><span data-i18n="routine_name">Name</span> <input id="routineName" maxlength="64" required /></label>
             <label><span data-i18n="daily_at">Daily time (optional, server time)</span> <input id="routineTime" type="time" /></label>
@@ -167,11 +169,11 @@
             </div>
           </form>
         </details>
-        <details id="runHistory"><summary data-i18n="recent_runs">Recent runs</summary><div id="runResults"></div></details>
+        <details id="runHistory"><summary><i data-icon="history"></i><span data-i18n="recent_runs">Recent runs</span></summary><div id="runResults"></div></details>
       </section>
 
       <section class="card tab-hidden" id="roomCard">
-        <div class="card-head"><h2 data-i18n="rooms">Rooms</h2></div>
+        <div class="card-head"><h2><i data-icon="rooms"></i><span data-i18n="rooms">Rooms</span></h2></div>
         <details id="roomSetup">
           <summary data-i18n="floorplan_setup">Set up floor plan</summary>
           <label><span data-i18n="floorplan_image">Floor plan image</span>
@@ -185,9 +187,9 @@
         <ul id="roomDeviceList"></ul>
       </section>
       <section class="card" id="preferencesCard">
-        <div class="card-head"><h2 data-i18n="preferences">Dashboard settings</h2></div>
-        <div class="control-row">
-          <label><span data-i18n="theme">Theme</span>
+        <div class="card-head">
+          <h2><i data-icon="sliders"></i><span data-i18n="preferences">Dashboard</span></h2>
+          <label><span class="sr-only" data-i18n="theme">Theme</span>
             <select id="dashboardTheme">
               <option value="system" data-i18n="theme_system">System</option>
               <option value="light" data-i18n="theme_light">Light</option>
@@ -200,7 +202,7 @@
           <label><input type="checkbox" id="timeOrder" /> <span data-i18n="time_order">Order cards by time of day</span></label>
         </div>
         <details id="keyMap">
-          <summary data-i18n="key_map">Keyboard shortcuts and keypad map</summary>
+          <summary><i data-icon="keyboard"></i><span data-i18n="key_map">Keyboard &amp; keypad</span></summary>
           <div id="keyMapPrint">
             <h3 data-i18n="dashboard_keys">Dashboard shortcuts</h3>
             <ul id="dashboardKeys"></ul>
@@ -315,7 +317,7 @@
         </div>
         <div id="vacuumReadout" class="readout">—</div>
 
-        <div class="btn-row wrap">
+        <div class="vacuum-actions">
           <button class="pill" data-vac="sweep"><i data-icon="brush"></i> <span data-i18n="sweep">Sweep</span></button>
           <button class="pill" data-vac="mop"><i data-icon="droplet"></i> <span data-i18n="mop">Mop</span></button>
           <button class="pill" data-vac="sweep_mop"><i data-icon="sparkles"></i> <span data-i18n="both">Both</span></button>

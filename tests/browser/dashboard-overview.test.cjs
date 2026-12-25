@@ -73,7 +73,7 @@ test("overview pause and advanced settings retain the home context in English an
     $("#overviewPause").focus();
     doc.activeElement.click();
     assert.deepEqual(calls.at(-1), ["/api/vacuum/action", { action: "pause" }]);
-    const advanced = $("#statVacuum [data-i18n='advanced_settings']");
+    const advanced = $("#overviewAdvanced");
     advanced.focus();
     Object.defineProperty(window, "scrollY", { value: 120 });
     doc.activeElement.click();
@@ -88,6 +88,32 @@ test("overview pause and advanced settings retain the home context in English an
       [advanced, { block: "nearest" }],
     ]);
     await settled();
+  }
+});
+
+test("compact readings and quick controls retain localized names and clear stale values", async t => {
+  for (const lang of ["en", "fa"]) {
+    const { window, doc } = load(t, lang);
+    const $ = selector => doc.querySelector(selector);
+    const state = snapshot();
+    state.purifier = { available: true, power: "ON", pm25: 6, temperature: 21, humidity: 40 };
+    window.receiveStatus(state);
+    await settled();
+
+    const power = $("#overviewAirPower");
+    assert.match(power.getAttribute("aria-label"), lang === "en" ? /Turn off.*Air purifier/ : /خاموش کردن.*تصفیه/);
+    assert.match($("#overviewAdvanced").getAttribute("aria-label"), lang === "en" ? /Advanced settings.*Vacuum/ : /تنظیمات پیشرفته.*جارو/);
+    assert.match($("#airStatus .sr-only").textContent, lang === "en" ? /Temp/ : /دما/);
+    assert.match($("#vacuumReadout .sr-only").textContent, lang === "en" ? /Battery/ : /باتری/);
+    assert.match($("#captureCount").title, lang === "en" ? /1 moment/ : /۱ عکس/);
+    assert.ok($("#overviewScene").getAttribute("aria-label").includes($("#overviewScene span").textContent));
+
+    window.receiveStatus({...state, moments: {}, purifier: {available: true, power: "OFF"}});
+    assert.equal($("#captureCount").hidden, true);
+    assert.equal($("#captureCount").textContent, "");
+    assert.equal($("#captureCount").title, "");
+    assert.equal($("#airStatus .stat-reading"), null);
+    assert.match(power.getAttribute("aria-label"), lang === "en" ? /Turn on/ : /روشن کردن/);
   }
 });
 

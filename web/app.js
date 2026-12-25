@@ -19,6 +19,10 @@ let chatMessagesSent = 0;
 // --- icons (Lucide-style, inlined so the page works fully offline) ----------
 
 const ICONS = {
+  photos: '<rect x="6" y="3" width="15" height="15" rx="2"/><path d="m6 14 5-5 4 4 2-2 4 4M3 7v12a2 2 0 0 0 2 2h12"/><circle cx="16" cy="7" r="1"/>',
+  schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>',
+  history: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>',
+  keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/>',
   rooms: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M11 3v18M11 12h10"/>',
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
@@ -35,6 +39,10 @@ const ICONS = {
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   palette: '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.6h2C19.5 16.4 22 14 22 11 22 6 17.5 2 12 2Z"/>',
   droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  battery: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4m4-4v4m4-4v4"/>',
+  thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 10v7"/>',
+  area: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 16l8-8m-4 0h4v4"/>',
+  'triangle-alert': '<path d="M10.3 4.8 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
   party: '<path d="M5.8 11.3 2 22l10.7-3.8"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.2.7a2.9 2.9 0 0 0-2 3.1c.1.9-.6 1.6-1.5 1.6h-.3c-.9 0-1.6.6-1.8 1.5L14 10"/><path d="m11 13c1.9 1.9 2.8 4.2 2 5-.8.8-3.1-.1-5-2-1.9-1.9-2.8-4.2-2-5 .8-.8 3.1.1 5 2Z"/>',
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
@@ -82,7 +90,7 @@ const AIR_MODE_ICONS = { auto: "fan", sleep: "moon", favorite: "heart", manual: 
 
 const I18N = {
   en: {
-    routines: "Routines", edit_routine: "Create or edit a routine", routine_name: "Name", daily_at: "Daily time (optional, server time)",
+    routines: "Routines", edit_routine: "Create or edit", routine_name: "Name", daily_at: "Daily time (optional, server time)",
     add_step: "Add step", save: "Save", recent_runs: "Recent runs", air_history: "Air quality over 24 hours", hour: "Hour",
     empty_samples: "No readings yet", no_runs: "No runs yet", run: "Run", edit: "Edit", remove: "Remove", failed: "Failed", pending: "Pending",
     home: "Home", devices: "Devices",
@@ -110,8 +118,8 @@ const I18N = {
     delete_pass_prompt: "Delete password:",
     undone: "Undone", undo_q: "Undo latest change", off_done: "All lights off",
     m_battery: "Battery", m_status: "Status", m_suction: "Suction", m_area: "Area",
-    m_fault: "Fault", m_power: "Power", m_pm25: "PM2.5", m_temp: "Temp",
-    m_humidity: "Humidity", m_mode: "Mode", m_fan: "Fan", m_filter: "Filter",
+    m_fault: "Fault", m_power: "Power", m_pm25: "PM2.5", m_temp: "Temperature",
+    m_humidity: "Humidity", m_mode: "Mode", m_fan: "Fan", m_filter: "Filter", m_days: "d",
     m_main_brush: "Main brush", m_side_brush: "Side brush", m_hypa: "HEPA",
     m_mop_cloth: "Mop", m_hours: "h used",
     unavailable: "Unavailable", moments_one: "moment", moments_many: "moments",
@@ -121,7 +129,7 @@ const I18N = {
     panel_send_alert: "Alert", panel_alert_sent: "Sent to the panel",
   },
   fa: {
-    routines: "روال‌ها", edit_routine: "ساخت یا ویرایش روال", routine_name: "نام", daily_at: "زمان روزانه (اختیاری، ساعت سرور)",
+    routines: "روال‌ها", edit_routine: "ساخت یا ویرایش", routine_name: "نام", daily_at: "زمان روزانه (اختیاری، ساعت سرور)",
     add_step: "افزودن گام", save: "ذخیره", recent_runs: "اجراهای اخیر", air_history: "کیفیت هوا در ۲۴ ساعت", hour: "ساعت",
     empty_samples: "هنوز داده‌ای نیست", no_runs: "هنوز اجرایی نیست", run: "اجرا", edit: "ویرایش", remove: "حذف", failed: "ناموفق", pending: "در انتظار",
     home: "خانه", devices: "دستگاه‌ها",
@@ -150,7 +158,7 @@ const I18N = {
     undone: "واگرد شد", undo_q: "واگرد آخرین تغییر", off_done: "همه چراغ‌ها خاموش شد",
     m_battery: "باتری", m_status: "وضعیت", m_suction: "مکش", m_area: "مساحت",
     m_fault: "خطا", m_power: "برق", m_pm25: "PM2.5", m_temp: "دما",
-    m_humidity: "رطوبت", m_mode: "حالت", m_fan: "فن", m_filter: "فیلتر",
+    m_humidity: "رطوبت", m_mode: "حالت", m_fan: "فن", m_filter: "فیلتر", m_days: "روز",
     m_main_brush: "برس اصلی", m_side_brush: "برس کناری", m_hypa: "فیلتر HEPA",
     m_mop_cloth: "دستمال تی", m_hours: "ساعت کارکرد",
     unavailable: "در دسترس نیست", moments_one: "عکس", moments_many: "عکس",
@@ -508,12 +516,20 @@ function buildDynamic() {
 
 // --- status rendering --------------------------------------------------------
 
-function setStat(id, line, off) {
+function setStat(id, line, off, readings = []) {
   const card = $(id);
   const el = card.querySelector(".stat-line");
-  if (el.textContent !== line) {
+  const text = line + readings.map(([, label, value]) => label + " " + value).join("");
+  if (el.textContent !== text) {
     if (el.textContent !== "—") el.classList.add("bump");
-    el.textContent = line;
+    el.replaceChildren(...(line ? [element("span", "", line)] : []));
+    for (const [icon, label, value] of readings) {
+      const item = element("span", "stat-reading");
+      item.title = label;
+      item.innerHTML = svgFor(icon);
+      item.append(element("span", "sr-only", label + " "), element("bdi", "", value));
+      el.append(item);
+    }
   }
   card.classList.toggle("off", !!off);
 }
@@ -525,9 +541,13 @@ function element(tag, cls, text) {
   return el;
 }
 
-function metric(k, v) {
+function metric(k, v, { icon, hideLabel = Boolean(icon) } = {}) {
   const row = element("div", "metric");
-  row.append(element("span", "k", k), element("span", "v", v));
+  if (icon) {
+    row.title = `${k}: ${v}`;
+    row.insertAdjacentHTML("afterbegin", svgFor(icon));
+  }
+  row.append(element("span", hideLabel ? "k sr-only" : "k", k), element("bdi", "v", v));
   return row;
 }
 
@@ -556,7 +576,7 @@ function renderLights(l) {
   if (!l.available) { setStat("#statLights", t("offline"), true); return; }
   const bulbs = l.bulbs || [];
   const on = bulbs.filter((b) => b.current_power === "on").length;
-  setStat("#statLights", party ? t("party_label") : `${on} / ${bulbs.length}`, on === 0 && !party);
+  setStat("#statLights", party ? t("party_label") : `${on.toLocaleString(lang)} / ${bulbs.length.toLocaleString(lang)} ${t("on")}`, on === 0 && !party);
 
   const byName = {};
   bulbs.forEach((b) => { byName[b.name] = b; });
@@ -583,13 +603,17 @@ function renderVacuum(v) {
   }
   out.className = "readout";
   const parts = [];
-  if (v.battery != null) parts.push(metric(t("m_battery"), `${v.battery}%`));
+  if (v.battery != null) parts.push(metric(t("m_battery"), `${v.battery.toLocaleString(lang)}%`, { icon: "battery" }));
   if (v.status != null) parts.push(metric(t("m_status"), trName(v.status)));
   if (v.suction_level != null) parts.push(metric(t("m_suction"), trName(v.suction_level)));
-  if (v.cleaning_area != null) parts.push(metric(t("m_area"), `${v.cleaning_area} m²`));
-  if (Number(v.fault) !== 0 && v.fault) parts.push(metric(t("m_fault"), typeof dashboardUI === "undefined" ? v.fault : dashboardUI.fault(v.fault)));
+  if (v.cleaning_area != null) parts.push(metric(t("m_area"), `${v.cleaning_area.toLocaleString(lang)} m²`, { icon: "area" }));
+  if (Number(v.fault) !== 0 && v.fault) {
+    const fault = typeof dashboardUI === "undefined" ? v.fault : dashboardUI.fault(v.fault);
+    parts.push(metric(t("m_fault"), fault, { icon: "triangle-alert", hideLabel: false }));
+  }
   out.replaceChildren(...parts);
-  setStat("#statVacuum", `${trName(v.status) || "—"} · ${v.battery ?? "?"}%`);
+  setStat("#statVacuum", trName(v.status) || "—", false,
+    v.battery == null ? [] : [["battery", t("m_battery"), `${v.battery.toLocaleString(lang)}%`]]);
   syncSelectByName($("#vacSuction"), v.suction_level);
   syncSelectByName($("#vacWater"), v.water_state);
   if (v.volume != null && document.activeElement !== $("#vacVolume")) $("#vacVolume").value = v.volume;
@@ -605,17 +629,23 @@ function renderAir(a) {
   }
   out.className = "readout";
   const parts = [];
-  if (a.power != null) parts.push(metric(t("m_power"), a.power === "ON" ? t("on") : t("off")));
-  if (a.pm25 != null) parts.push(metric(t("m_pm25"), a.pm25));
-  if (a.temperature != null) parts.push(metric(t("m_temp"), `${a.temperature}°`));
-  if (a.humidity != null) parts.push(metric(t("m_humidity"), `${a.humidity}%`));
+  if (a.power != null) {
+    const isOn = a.power === "ON";
+    parts.push(metric(t("m_power"), t(isOn ? "on" : "off"), { icon: isOn ? "power" : "power-off" }));
+  }
+  if (a.pm25 != null) parts.push(metric(t("m_pm25"), a.pm25.toLocaleString(lang)));
+  if (a.temperature != null) parts.push(metric(t("m_temp"), `${a.temperature.toLocaleString(lang)} °C`, { icon: "thermometer" }));
+  if (a.humidity != null) parts.push(metric(t("m_humidity"), `${a.humidity.toLocaleString(lang)}%`, { icon: "droplet" }));
   if (a.mode != null) parts.push(metric(t("m_mode"), trName(a.mode)));
   if (a.fan_level != null) parts.push(metric(t("m_fan"), trName(a.fan_level)));
-  if (a.filter_left_days != null) parts.push(metric(t("m_filter"), `${a.filter_left_days}d`));
+  if (a.filter_left_days != null) parts.push(metric(t("m_filter"), `${a.filter_left_days.toLocaleString(lang)} ${t("m_days")}`));
   out.replaceChildren(...parts);
   const isOn = a.power === "ON";
   const reading = a.pm25 == null ? "" : ` · ${a.pm25.toLocaleString(lang)} PM2.5`;
-  setStat("#statAir", t(isOn ? "on" : "off") + reading, !isOn);
+  const climate = [];
+  if (a.temperature != null) climate.push(["thermometer", t("m_temp"), `${a.temperature.toLocaleString(lang)}°`]);
+  if (a.humidity != null) climate.push(["droplet", t("m_humidity"), `${a.humidity.toLocaleString(lang)}%`]);
+  setStat("#statAir", t(isOn ? "on" : "off") + reading, !isOn, climate);
 
   markActive("#airModes", a.mode);
   markActive("#airFan", a.fan_level);

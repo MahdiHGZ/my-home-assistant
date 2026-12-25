@@ -182,16 +182,34 @@ main {
   50% { box-shadow: 0 0 16px 2px rgba(76, 194, 255, 0.5); }
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+  border: 0;
+}
+
 /* Dashboard summary blocks */
 .grid { display: grid; gap: 14px; }
 .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.card.stat { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
-.stat h3 { margin: 0; }
+.card.stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 17px;
+}
+.stat h3 { flex: 1; min-width: 0; margin: 0; }
 .stat-link {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   min-height: 44px;
   padding: 0;
@@ -203,11 +221,24 @@ main {
   text-align: start;
   cursor: pointer;
 }
-.stat-link > i { color: var(--muted); }
-.stat-link:hover, .stat-link:hover > i { color: var(--accent); }
-[dir="rtl"] .stat-link > i { transform: scaleX(-1); }
+.stat-name { display: flex; align-items: center; gap: 4px; }
+.stat-name i { color: var(--muted); }
+.stat-name .ic { width: 14px; height: 14px; }
+.stat-link:hover, .stat-link:hover .stat-name i { color: var(--accent); }
+[dir="rtl"] .stat-name i { transform: scaleX(-1); }
+#statCamera .stat-link { grid-template-columns: auto minmax(0, 1fr) auto; }
+.capture-count, .stat-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.capture-count { color: var(--muted); font-size: 15px; padding-inline: 4px; }
+.capture-count .ic { color: var(--device-color, var(--accent)); }
+.stat-reading .ic { width: 16px; height: 16px; }
+#airStatus .stat-reading { flex: none; }
 .stat-icon {
-  width: 44px; height: 44px; border-radius: 14px;
+  width: 38px; height: 38px; border-radius: 12px;
   display: grid; place-items: center; color: var(--accent);
 }
 #statLights { --device-color: var(--warn); }
@@ -218,12 +249,31 @@ main {
   background-color: color-mix(in srgb, currentColor 12%, var(--theme-card));
 }
 .stat-icon .ic { width: 23px; height: 23px; }
-.stat-line { display: block; margin-top: 3px; font-size: 15px; font-weight: 500; color: var(--muted); }
+.stat-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px;
+  margin-top: 3px; font-size: 14px; font-weight: 500; color: var(--muted);
+}
 .stat-line.bad { color: var(--bad); }
 .stat.off .stat-icon { color: var(--muted); }
-.overview-actions { margin-top: auto; gap: 8px; }
+.btn-row.overview-actions { gap: 6px; flex: none; }
 .overview-actions:not(:has(button:not([hidden]))) { display: none; }
-.overview-actions .pill { min-height: 44px; min-width: 0; max-width: 100%; padding: 8px 10px; }
+.overview-actions .pill {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px;
+  border-radius: 12px;
+  color: var(--accent);
+}
+.overview-actions .pill .ic { width: 20px; height: 20px; }
+.overview-actions .pill:not(#overviewScene) { width: 44px; flex: none; }
+#overviewAirPower[data-air-power="off"] { color: var(--good); border-color: currentColor; }
+#statLights .overview-actions { max-width: 45%; }
+#overviewScene { padding-inline: 10px; line-height: 1.2; gap: 6px; }
+#overviewScene .ic { width: 16px; height: 16px; }
+#overviewScene span { min-width: 0; overflow-wrap: anywhere; }
+#statVacuum:has(#overviewDock:not([hidden])) { flex-wrap: wrap; }
+#statVacuum:has(#overviewDock:not([hidden])) h3 { flex-basis: 160px; }
+#statVacuum .overview-actions { margin-inline-start: auto; }
 .bump { animation: bump .4s ease; }
 @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.1); color: var(--accent); } 100% { transform: scale(1); } }
 
@@ -341,6 +391,39 @@ input[type="range"]::-moz-range-thumb {
 .readout .metric .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
 .readout.unavailable { color: var(--muted); font-size: 14px; }
 
+:is(#vacuumReadout, #airReadout) {
+  gap: 6px;
+  margin-block-end: 12px;
+}
+:is(#vacuumReadout, #airReadout) .metric {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px 6px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 6px 9px;
+  border-radius: 9px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+:is(#vacuumReadout, #airReadout) .metric .ic {
+  inline-size: 17px;
+  block-size: 17px;
+  color: var(--accent);
+}
+:is(#vacuumReadout, #airReadout) .metric .k {
+  font-size: 12px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+:is(#vacuumReadout, #airReadout) .metric .v {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Select Inputs */
 .control-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
 .control-row label { flex: 1 1 140px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; font-weight: 500; }
@@ -353,6 +436,19 @@ select {
 select:hover { border-color: var(--line-active); }
 select:focus { border-color: var(--accent); }
 .card :is(select, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Three cleaning modes followed by four controls, without orphan buttons. */
+.vacuum-actions {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+}
+.vacuum-actions .pill { grid-column: span 3; min-width: 0; padding: 8px 4px; min-height: 44px; gap: 5px; }
+.vacuum-actions :is([data-vac="sweep"], [data-vac="mop"], [data-vac="sweep_mop"]) { grid-column: span 4; }
+@media (max-width: 425px), (min-width: 960px) and (max-width: 1100px) {
+  .vacuum-actions { gap: 6px; }
+  .vacuum-actions .pill { flex-direction: column; gap: 3px; padding-block: 6px; }
+}
 
 /* D-pad Vacuum Controller */
 .dpad {
@@ -623,6 +719,53 @@ select:focus { border-color: var(--accent); }
 .topbar .brand { min-width: 0; }
 #overviewAttention { padding: 16px 20px; border-inline-start: 4px solid var(--warn); }
 #attentionList { margin: .5rem 0 0; padding-inline-start: 1.4rem; }
+/* Home summaries and shortcuts */
+:is(#routinesCard, #cleaningAirCard, #preferencesCard, #panelAlertCard) {
+  padding: 16px;
+  border-radius: 17px;
+}
+#cleaningAirCard { padding-block: 10px; }
+:is(#cleaningAirDetails, #routineEditor, #runHistory, #keyMap) > summary {
+  display: flex; align-items: center; gap: 8px; min-height: 44px;
+  list-style: none; padding: 6px 0; font-size: 15px; font-weight: 500;
+}
+:is(#cleaningAirDetails, #routineEditor, #runHistory, #keyMap) > summary::-webkit-details-marker { display: none; }
+:is(#cleaningAirDetails, #routineEditor, #runHistory, #keyMap) > summary .ic { color: var(--accent); }
+#cleaningAirDetails > summary { font-weight: 600; }
+#cleaningAirDetails > summary i { flex: none; }
+#cleaningAirDetails > summary > i + i { margin-inline-start: -5px; }
+#cleaningAirDetails[open] > summary i:last-child { transform: rotate(180deg); }
+#cleaningAirSummary {
+  margin-inline-start: auto;
+  min-width: min-content;
+  max-width: 45%;
+  overflow-wrap: break-word;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+#cleaningAirState:empty { display: none; }
+#routinesCard details { margin: 0; }
+#routinesCard:not(:has(details[open])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  padding-block: 10px;
+}
+#routinesCard:not(:has(details[open])) .card-head { margin: 0; margin-inline-end: auto; }
+#routineList:not(:empty) { flex-basis: 100%; }
+#routineList:empty { display: none; }
+:is(#routinesCard, #preferencesCard, #panelAlertCard) .card-head { margin-bottom: 6px; }
+#preferencesCard .card-head { flex-wrap: wrap; gap: 8px; }
+#preferencesCard .card-head select { padding: 8px 12px; }
+#preferencesCard .dashboard-options { margin-block: 4px; gap: 2px; }
+#preferencesCard .dashboard-options label { min-height: 36px; display: flex; gap: 8px; align-items: center; }
+#preferencesCard .dashboard-options input { flex: none; margin: 0; }
+#keyMap { border-top: 1px solid var(--line); }
+#keyMap summary, #routineEditor summary, #runHistory summary { color: var(--accent); }
+#alertForm { gap: 8px; }
+#alertForm input { margin-bottom: 0; }
 #dashboardTheme, #roomFilter { width: auto; }
 .dashboard-options { display: grid; gap: .5rem; margin-block: 1rem; }
 #floorplanInput, #roomCard input, #lightingName { max-width: 100%; }

@@ -31,6 +31,13 @@ async function checkPhone(page) {
   const nav = name => page.locator(`[data-tab="${name}"]`);
   const home = nav("home");
   await checkControls(page);
+  assert.ok(await page.locator("#statAir").evaluate(card => {
+    const quick = card.querySelector("#overviewAirPower");
+    const link = card.querySelector(".stat-link");
+    const button = quick.getBoundingClientRect(), status = link.getBoundingClientRect();
+    return quick.getAttribute("aria-label") && quick.querySelector("svg")
+      && button.top < status.bottom && button.bottom > status.top;
+  }), "Named quick action stays beside the reading");
   await page.locator('[data-overview-device="air"]').tap();
   assert.ok(await page.evaluate(() => {
     const heading = document.querySelector("#airCard h2");
@@ -43,6 +50,9 @@ async function checkPhone(page) {
   assert.ok(await page.evaluate(() => document.querySelector(".dpad .left").getBoundingClientRect().x
     < document.querySelector(".dpad .right").getBoundingClientRect().x));
   await checkControls(page);
+  assert.ok(await page.locator(".vacuum-actions").evaluate(group =>
+    new Set([...group.children].map(button => button.offsetTop)).size === 2
+  ), "Vacuum actions fit in two rows");
 
   for (const tab of ["lights", "rooms", "camera"]) {
     await nav(tab).tap();
@@ -120,7 +130,7 @@ async function verify() {
     await pause.waitFor({state:"visible"});
     await pause.press("Enter");
     await page.waitForFunction(()=>document.querySelector("#statVacuum .stat-line").textContent.includes("Paused"));
-    const advanced = page.locator("#statVacuum [data-i18n='advanced_settings']");
+    const advanced = page.locator("#overviewAdvanced");
     await checkControls(page);
     await advanced.press("Enter");
     assert.equal(await page.evaluate(()=>document.activeElement.closest("details")?.id),"s20Details");

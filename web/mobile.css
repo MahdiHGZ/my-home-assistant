@@ -22,19 +22,24 @@ body::before { display: none; }
 .topbar .icon-btn { width: 44px; height: 44px; flex: none; padding: 0; }
 #setupLink { padding: 6px 10px; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
 #setupTitle { margin: 0; font-size: 22px; }
-main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 12px; }
+main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 10px; }
 .dashboard { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.card.stat { padding: 12px 14px; gap: 10px; }
-.stat-link { min-height: 48px; }
-.stat-link > i { color: var(--accent); }
-.overview-actions .pill { font-size: 14px; }
-#overviewScene, #overviewAirPower { color: var(--accent); }
-#cleaningAirSummary { margin: 0; color: var(--muted); font-size: 14px; }
-#cleaningAirDetails summary { font-weight: 600; }
-#routinesCard details { margin-block: 0; }
-#routinesCard .card-head { margin-bottom: 4px; }
+.card.stat { padding: 9px 10px; }
+.stat-link { gap: 8px; }
+#routinesCard .card-head { flex-basis: 100%; }
+#routinesCard:not(:has(details[open])) { justify-content: space-between; }
+#routinesCard summary { font-size: 14px; }
+#routinesCard:not(:has(details[open])) .card-head { margin-block: 4px; }
+#overviewScene { font-size: 14px; }
+#preferencesCard .dashboard-options label { min-height: 44px; }
+@media (max-width: 374px) {
+  .stat-icon { width: 34px; height: 34px; }
+  .stat-icon .ic { width: 21px; height: 21px; }
+  #overviewScene { padding-inline: 6px; }
+  #preferencesCard .card-head h2 { font-size: 16px; }
+}
 .hint { font-size: 14px; }
-.subhead { font-size: 12px; margin: 20px 0 10px; }
+.subhead { font-size: 12px; margin: 14px 0 8px; }
 
 .bottom-nav {
   left: 0;
@@ -195,11 +200,13 @@ main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12
   background: var(--theme-control);
 }
 .color-pick input[type="color"], .chip { width: 44px; height: 44px; }
-.chips { min-width: 0; gap: 8px; }
+.chips { min-width: 0; gap: 4px; }
+@media (max-width: 389px) {
+  .chips { gap: 8px; max-width: 200px; }
+}
 
 .readout { gap: 8px; }
 .readout .metric { padding: 10px; }
-#vacuumReadout .metric { flex-basis: 42%; }
 #airHistory table { table-layout: fixed; font-size: 13px; }
 #airHistory th, #airHistory td { padding: 6px 2px; border-block-end: 1px solid var(--line); }
 #airHistory :is(th, td):first-child { width: 27%; }

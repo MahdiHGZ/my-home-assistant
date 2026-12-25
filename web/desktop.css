@@ -9,7 +9,7 @@
 .topbar {
   grid-column: 1 / -1;
   padding-inline: max(24px, (100% - 1380px) / 2);
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 .bottom-nav {
   position: sticky;
@@ -49,15 +49,14 @@ main {
   grid-column: 3;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-inline: 24px 0;
+  padding-inline: 18px 0;
+  gap: 14px;
   align-items: start;
 }
 main .card, .dashboard { grid-column: 1 / -1; }
-.sidebar-column > .card { align-self: stretch; }
-#cleaningAirDetails summary { font-size: 18px; font-weight: 600; }
-#cleaningAirSummary { margin-bottom: 0; color: var(--muted); }
-#routinesCard details { margin-block: 6px; }
-#routinesCard .card-head { margin-bottom: 8px; }
+#alertForm input { flex: 1 1 180px; }
+#alertForm .pill { flex: 1 1 auto; }
+#preferencesCard .dashboard-options { font-size: 15px; }
 #routineForm, .room-device-settings[open] { display: grid; gap: 8px; }
 #routineForm label, .room-device-settings label { display: grid; gap: 6px; }
 #routineParams { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -78,17 +77,15 @@ main .card, .dashboard { grid-column: 1 / -1; }
 #roomFilter { min-width: 0; }
 .control-row label, .hint { font-size: 14px; }
 .readout .metric { padding: 12px; }
-#vacuumReadout .metric, #airReadout .metric { flex-basis: 21%; }
 #airHistory table { table-layout: fixed; }
 .card fieldset { min-width: 0; margin-inline: 0; }
 @media (max-width: 1190px) {
-  #vacuumReadout .metric, #airReadout .metric { flex-basis: 42%; }
   main > div > .card { padding: 18px; }
 }
 :is(#routinesCard, #cleaningAirCard, #preferencesCard, #panelAlertCard, #vacuumCard, #airCard) {
   grid-column: auto;
 }
-.dashboard { gap: 16px; }
+.dashboard { gap: 12px; }
 .dashboard .stat { grid-column: auto; }
 #roomDeviceList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 #airCard .toggles, #alertForm, #roomChips + .btn-row, .lighting-actions, #cameraTools { margin-block-start: 12px; }
@@ -98,6 +95,12 @@ main .card, .dashboard { grid-column: 1 / -1; }
 .card summary { padding-block: 8px; }
 @media (min-width: 1190px) {
   .dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card.stat { padding: 14px; }
+  .stat-link { gap: 8px; }
+  #overviewScene { flex-direction: column; gap: 4px; max-width: 100%; font-size: 13px; }
+  #statLights .overview-actions { max-width: 40%; }
+  #overviewScene { padding-inline: 6px; }
+  #airStatus > span:first-child { flex-basis: 100%; }
 }
 @media (max-height: 480px) {
   .bottom-nav { top: 12px; max-height: calc(100vh - 24px); }
