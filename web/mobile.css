@@ -165,7 +165,7 @@ main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12
 .bulb-grid { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; }
 .bulb { min-width: 0; padding: 12px 8px; }
 .bulb :is(.name, .meta) { max-width: 100%; }
-.lighting-actions, #roomChips + .btn-row, #airCard .toggles { margin-block-start: 10px; }
+.lighting-actions, #roomChips + .btn-row { margin-block-start: 10px; }
 .slider-row { gap: 8px; }
 .slider-row.warm-cool span { flex: 0 0 auto; white-space: nowrap; }
 .card input[type="range"] {

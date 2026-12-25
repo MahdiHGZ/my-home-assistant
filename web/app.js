@@ -57,6 +57,11 @@ const ICONS = {
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   brush: '<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
   sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>',
+  'screen-off': '<path d="m2 2 20 20M7 4h12a2 2 0 0 1 2 2v10M3 6v9a2 2 0 0 0 2 2h12M12 17v3m-4 0h8"/>',
+  'sun-low': '<circle cx="12" cy="12" r="4"/><path d="M12 3v1m0 16v1M3 12h1m16 0h1"/>',
+  'level-low': '<path d="M5 19v-4"/><path opacity=".4" d="M12 19V10m7 9V5"/>',
+  'level-medium': '<path d="M5 19v-4m7 4V10"/><path opacity=".4" d="M19 19V5"/>',
+  'level-high': '<path d="M5 19v-4m7 4V10m7 9V5"/>',
   fan: '<path d="M10.8 16.4a6 6 0 0 1-8.6-7l5.4 1.4a6 6 0 0 1 7-8.6L13.2 7.6a6 6 0 0 1 8.6 7l-5.4-1.4a6 6 0 0 1-7 8.6Z"/><circle cx="12" cy="12" r="1.2"/>',
   sliders: '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
   lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -85,6 +90,7 @@ const SCENE_ICONS = {
   sleep: "moon", romantic: "heart", movie: "film",
 };
 const AIR_MODE_ICONS = { auto: "fan", sleep: "moon", favorite: "heart", manual: "sliders" };
+const AIR_SCREEN_ICONS = { off: "screen-off", bright: "sun-low", brightest: "sun" };
 
 // --- i18n (English / Farsi) --------------------------------------------------
 
@@ -107,7 +113,7 @@ const I18N = {
     sweep: "Sweep", mop: "Mop", both: "Both", pause: "Pause", stop: "Stop",
     dock: "Dock", find: "Find", suction: "Suction", water: "Water",
     volume: "Volume", drive: "Manual drive", maintenance: "Maintenance",
-    mode: "Mode", fan: "Fan level", fav_speed: "Favorite speed (RPM)", screen: "Screen",
+    mode: "Mode", fan: "Fan level", fav_speed: "Favorite speed (RPM)", screen: "Display",
     ionizer: "Ionizer", child_lock: "Child lock", buzzer: "Buzzer",
     capture: "Capture", capture_flash: "Capture + flash", capturing: "capturing…",
     chat_hint: "Give one command — she acts and replies. Each command is independent (no memory of past messages).",
@@ -146,7 +152,7 @@ const I18N = {
     sweep: "جارو", mop: "تی", both: "هردو", pause: "مکث", stop: "توقف",
     dock: "بازگشت", find: "پیداکن", suction: "مکش", water: "آب",
     volume: "صدا", drive: "هدایت دستی", maintenance: "قطعات مصرفی",
-    mode: "حالت", fan: "سرعت فن", fav_speed: "سرعت دلخواه (RPM)", screen: "صفحه",
+    mode: "حالت", fan: "سرعت فن", fav_speed: "سرعت دلخواه (RPM)", screen: "نمایشگر",
     ionizer: "یونیزر", child_lock: "قفل کودک", buzzer: "بوق",
     capture: "عکس", capture_flash: "عکس با فلاش", capturing: "در حال گرفتن…",
     chat_hint: "یک دستور بدهید — عمل می‌کند و پاسخ می‌دهد. هر دستور مستقل است (حافظه‌ای از پیام‌های قبلی ندارد).",
@@ -176,6 +182,8 @@ const FA_NAMES = {
   "auto": "خودکار", "favorite": "دلخواه", "manual": "دستی",
   "low": "کم", "medium": "متوسط", "mid": "متوسط", "high": "زیاد",
   "silent": "بی‌صدا", "basic": "معمولی", "strong": "قوی", "full speed": "حداکثر",
+  "sensor pm error": "خطای حسگر ذرات", "temp error": "خطای حسگر دما",
+  "hum error": "خطای حسگر رطوبت", "no filter": "فیلتر نصب نیست",
   "off": "خاموش", "bright": "روشن", "brightest": "خیلی روشن",
   "snake wave": "موج مار", "pulse": "تپش", "row sweep": "جاروی ردیفی",
   "waterfall": "آبشار", "cross": "ضربدر", "random": "تصادفی",
@@ -453,14 +461,15 @@ function buildSelect(el, options) {
   });
 }
 
-function buildToggleButtons(containerSel, options, dataKey, iconFn) {
+function buildAirOptions(containerSel, options, dataKey, icons) {
   const row = $(containerSel);
   row.innerHTML = "";
+  row.parentElement.hidden = !options.length;
   options.forEach((o) => {
     const btn = document.createElement("button");
     btn.className = "pill";
-    const ic = iconFn ? iconFn(o) : "";
-    btn.innerHTML = ic ? svgFor(ic) : "";
+    btn.disabled = true;
+    btn.innerHTML = svgFor(icons[o.name.toLowerCase()]);
     btn.append(element("span", "", trName(o.name)));
     btn.dataset[dataKey] = o.value;
     btn.dataset.name = o.name;
@@ -506,10 +515,15 @@ function buildDynamic() {
   buildColorChips();
   buildSelect($("#vacSuction"), caps.suction_levels || []);
   buildSelect($("#vacWater"), caps.water_levels || []);
-  buildSelect($("#airScreen"), caps.screen_brightness || []);
-  buildToggleButtons("#airModes", caps.purifier_modes || [], "airMode",
-    (o) => AIR_MODE_ICONS[o.name.toLowerCase()] || "fan");
-  buildToggleButtons("#airFan", caps.fan_levels || [], "airFan", () => "fan");
+  buildAirOptions("#airModes", caps.purifier_modes || [], "airMode", AIR_MODE_ICONS);
+  buildAirOptions("#airScreen", caps.screen_brightness || [], "airScreen", AIR_SCREEN_ICONS);
+  buildAirOptions("#airFan", caps.fan_levels || [], "airFan",
+    { low: "level-low", medium: "level-medium", high: "level-high" });
+  $("#airSpeed").hidden = !caps.favorite_speed;
+  if (caps.favorite_speed) {
+    const { min, max, step } = caps.favorite_speed;
+    Object.assign($("#airFavSpeed"), { min, max, step });
+  }
   buildPatternRow();
   hydrateIcons();
 }
@@ -619,7 +633,44 @@ function renderVacuum(v) {
   if (v.volume != null && document.activeElement !== $("#vacVolume")) $("#vacVolume").value = v.volume;
 }
 
+function showAirSpeed() {
+  const speed = $("#airFavSpeed");
+  const value = speed.disabled ? "—" : speed.valueAsNumber.toLocaleString(lang);
+  if ($("#airSpeedValue").value !== value) $("#airSpeedValue").value = value;
+}
+
+function renderAirControls(a) {
+  function select(btn, pressed, enabled) {
+    btn.disabled = !enabled;
+    btn.classList.toggle("active", pressed);
+    btn.setAttribute("aria-pressed", String(pressed));
+  }
+  for (const [group, current] of [["#airPower", a.power], ["#airModes", a.mode],
+    ["#airScreen", a.screen_brightness], ["#airFan", a.fan_level]]) {
+    for (const btn of $(group).children) {
+      const name = btn.dataset.name || btn.dataset.airPower;
+      select(btn, !!a.available && name.toLowerCase() === String(current).toLowerCase(), a.available);
+    }
+  }
+  for (const btn of document.querySelectorAll("[data-air-toggle]")) {
+    const value = a.available && a[btn.dataset.airToggle];
+    select(btn, value === "ON", value === "ON" || value === "OFF");
+  }
+
+  const speed = $("#airFavSpeed");
+  speed.disabled = !a.available || !caps?.favorite_speed || a.favorite_speed == null;
+  if (!speed.disabled && !speed.matches(":active") && !speed.hasAttribute("aria-busy")) {
+    speed.value = a.favorite_speed;
+  }
+  showAirSpeed();
+}
+
+function hasAirFault(a) {
+  return Boolean(a.fault) && Number(a.fault) !== 0 && a.fault !== "None";
+}
+
 function renderAir(a) {
+  renderAirControls(a);
   const out = $("#airReadout");
   if (!a.available) {
     out.className = "readout unavailable";
@@ -629,33 +680,27 @@ function renderAir(a) {
   }
   out.className = "readout";
   const parts = [];
-  if (a.power != null) {
-    const isOn = a.power === "ON";
-    parts.push(metric(t("m_power"), t(isOn ? "on" : "off"), { icon: isOn ? "power" : "power-off" }));
+  if (a.pm25 != null) {
+    const pm = metric(t("m_pm25"), a.pm25.toLocaleString(lang));
+    pm.classList.add("air-pm");
+    pm.querySelector(".v").append(element("small", "", " µg/m³"));
+    parts.push(pm);
   }
-  if (a.pm25 != null) parts.push(metric(t("m_pm25"), a.pm25.toLocaleString(lang)));
   if (a.temperature != null) parts.push(metric(t("m_temp"), `${a.temperature.toLocaleString(lang)} °C`, { icon: "thermometer" }));
   if (a.humidity != null) parts.push(metric(t("m_humidity"), `${a.humidity.toLocaleString(lang)}%`, { icon: "droplet" }));
-  if (a.mode != null) parts.push(metric(t("m_mode"), trName(a.mode)));
-  if (a.fan_level != null) parts.push(metric(t("m_fan"), trName(a.fan_level)));
   if (a.filter_left_days != null) parts.push(metric(t("m_filter"), `${a.filter_left_days.toLocaleString(lang)} ${t("m_days")}`));
+  if (hasAirFault(a)) {
+    const fault = metric(t("m_fault"), trName(a.fault), { icon: "triangle-alert", hideLabel: false });
+    fault.classList.add("air-fault");
+    parts.push(fault);
+  }
   out.replaceChildren(...parts);
-  const isOn = a.power === "ON";
+  const power = a.power === "ON" ? t("on") : a.power === "OFF" ? t("off") : "—";
   const reading = a.pm25 == null ? "" : ` · ${a.pm25.toLocaleString(lang)} PM2.5`;
   const climate = [];
   if (a.temperature != null) climate.push(["thermometer", t("m_temp"), `${a.temperature.toLocaleString(lang)}°`]);
   if (a.humidity != null) climate.push(["droplet", t("m_humidity"), `${a.humidity.toLocaleString(lang)}%`]);
-  setStat("#statAir", t(isOn ? "on" : "off") + reading, !isOn, climate);
-
-  markActive("#airModes", a.mode);
-  markActive("#airFan", a.fan_level);
-  syncSelectByName($("#airScreen"), a.screen_brightness);
-  setToggle('[data-air-toggle="anion"]', a.anion === "ON");
-  setToggle('[data-air-toggle="child_lock"]', a.child_lock === "ON");
-  setToggle('[data-air-toggle="buzzer"]', a.buzzer === "ON");
-  if (a.favorite_speed != null && document.activeElement !== $("#airFavSpeed")) {
-    $("#airFavSpeed").value = a.favorite_speed;
-  }
+  setStat("#statAir", power + reading, a.power === "OFF", climate);
 }
 
 // One image tile: clickable full-view + a download link and hold-to-delete.
@@ -778,17 +823,6 @@ function syncSelectByName(sel, name) {
       return;
     }
   }
-}
-
-function markActive(containerSel, name) {
-  document.querySelectorAll(`${containerSel} .pill`).forEach((b) => {
-    b.classList.toggle("active", name != null && (b.dataset.name || "").toLowerCase() === String(name).toLowerCase());
-  });
-}
-
-function setToggle(sel, on) {
-  const btn = document.querySelector(sel);
-  if (btn) btn.classList.toggle("on", on);
 }
 
 function renderAll(s) {
@@ -968,25 +1002,36 @@ function wireEvents() {
     loadConsumables();
   });
 
-  // Air purifier
+  // Air purifier. Each choice sends one command. Only device status changes selection.
   document.addEventListener("click", (e) => {
-    const p = e.target.closest("[data-air-power]");
-    if (p) act("POST", "/api/purifier/action", { action: "power", value: p.dataset.airPower === "on" }, { btn: p });
-    const m = e.target.closest("[data-air-mode]");
-    if (m) act("POST", "/api/purifier/action", { action: "mode", value: +m.dataset.airMode }, { btn: m });
-    const f = e.target.closest("[data-air-fan]");
-    if (f) act("POST", "/api/purifier/action", { action: "fan", value: +f.dataset.airFan }, { btn: f });
-    const tg = e.target.closest("[data-air-toggle]");
-    if (tg) {
-      const next = !tg.classList.contains("on");
-      tg.classList.toggle("on", next); // optimistic; the next push corrects it on failure
-      act("POST", "/api/purifier/action", { action: tg.dataset.airToggle, value: next }, { btn: tg });
-    }
+    const btn = e.target.closest("[data-air-power], [data-air-mode], [data-air-screen], [data-air-fan], [data-air-toggle]");
+    if (!btn || btn.disabled || btn.classList.contains("pending")) return;
+    const { airPower, airMode, airScreen, airFan, airToggle } = btn.dataset;
+    const body = airPower ? { action: "power", value: airPower === "on" }
+      : airMode != null ? { action: "mode", value: +airMode }
+      : airScreen != null ? { action: "screen", value: +airScreen }
+      : airFan != null ? { action: "fan", value: +airFan }
+      : { action: airToggle, value: btn.getAttribute("aria-pressed") !== "true" };
+    act("POST", "/api/purifier/action", body, { btn });
   });
-  $("#airScreen").addEventListener("change", (e) =>
-    act("POST", "/api/purifier/action", { action: "screen", value: +e.target.value }));
-  $("#airFavSpeed").addEventListener("change", (e) =>
-    act("POST", "/api/purifier/action", { action: "favorite_speed", value: +e.target.value }));
+  const speed = $("#airFavSpeed");
+  // Keep keyboard focus while a write is pending, without queuing extra arrow presses.
+  let pendingSpeed = null;
+  speed.addEventListener("input", () => {
+    if (pendingSpeed !== null) speed.value = pendingSpeed;
+    showAirSpeed();
+  });
+  speed.addEventListener("change", async () => {
+    if (speed.disabled || pendingSpeed !== null) return;
+    const previous = lastStatus;
+    pendingSpeed = speed.valueAsNumber;
+    speed.setAttribute("aria-busy", "true");
+    const result = await act("POST", "/api/purifier/action",
+      { action: "favorite_speed", value: pendingSpeed }, { btn: speed });
+    pendingSpeed = null;
+    speed.removeAttribute("aria-busy");
+    if (result === null || previous !== lastStatus) renderAirControls(lastStatus?.purifier || {});
+  });
 
   // Camera
   $("#captureBtn").addEventListener("click", () => capture(false));
@@ -1536,10 +1581,6 @@ async function init() {
   }
   buildBulbGrid();
   buildDynamic();
-  if (caps.favorite_speed) {
-    const fs = $("#airFavSpeed");
-    fs.min = caps.favorite_speed.min; fs.max = caps.favorite_speed.max; fs.step = caps.favorite_speed.step;
-  }
   if (caps.chat) {
     $("#assistantCard").classList.remove("hidden");
     const chatTab = $('[data-tab="chat"]');

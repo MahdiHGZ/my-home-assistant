@@ -114,6 +114,14 @@ test("compact readings and quick controls retain localized names and clear stale
     assert.equal($("#captureCount").title, "");
     assert.equal($("#airStatus .stat-reading"), null);
     assert.match(power.getAttribute("aria-label"), lang === "en" ? /Turn on/ : /روشن کردن/);
+
+    window.receiveStatus({...state, purifier: {available: true, power: null, fault: "No Filter"}});
+    assert.ok(power.hidden);
+    assert.match($("#attentionList").textContent, lang === "en" ? /No Filter/ : /فیلتر نصب نیست/);
+    assert.match($("#airReadout").textContent, lang === "en" ? /No Filter/ : /فیلتر نصب نیست/);
+    window.receiveStatus({...state, purifier: {available: true, power: "ON", fault: "None"}});
+    assert.equal($("#airReadout .air-fault"), null);
+    assert.doesNotMatch($("#attentionList").textContent, /No Filter|فیلتر نصب نیست|None/);
   }
 });
 

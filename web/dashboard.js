@@ -135,6 +135,7 @@ const dashboardUI = (() => {
     if (vacuum.available && faulted) alert("vacuum", `${t("vacuum")} · ${fault(vacuum.fault)}`);
     if (!vacuum.available) alert("vacuum", `${t("vacuum")} · ${t("offline")}`);
     if (!purifier.available) alert("air", `${t("air_purifier")} · ${t("offline")}`);
+    else if (hasAirFault(purifier)) alert("air", `${t("air_purifier")} · ${fault(purifier.fault)}`);
     if (!lights.available || lights.ok === false) alert("lights", `${t("lights")} · ${t("offline")}`);
     if (snapshot.camera?.available === false) alert("camera", `${t("camera")} · ${t("offline")}`);
     if (snapshot._meta?.stale || Date.now() - receivedAt + (snapshot._meta?.age_ms || 0) >= 20000) {
@@ -155,7 +156,7 @@ const dashboardUI = (() => {
     power.title = `${t(on ? "turn_off" : "turn_on")} · ${t("air_purifier")}`;
     power.setAttribute("aria-label", power.title);
     power.dataset.airPower = on ? "off" : "on";
-    power.hidden = !purifier.available;
+    power.hidden = !purifier.available || !["ON", "OFF"].includes(purifier.power);
     if (typeof vacuum.status === "number" && vacuum.available) {
       setStat("#statVacuum", `${t("unknown_status")} ${vacuum.status.toLocaleString(lang)}`);
     }

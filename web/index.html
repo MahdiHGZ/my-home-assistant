@@ -378,42 +378,45 @@
         </div>
         <div id="airReadout" class="readout">—</div>
 
+        <div id="airPower" class="air-options" role="group" data-i18n-label="m_power">
+          <button class="pill" disabled data-air-power="on"><i data-icon="power"></i> <span data-i18n="on">On</span></button>
+          <button class="pill" disabled data-air-power="off"><i data-icon="power-off"></i> <span data-i18n="off">Off</span></button>
+        </div>
+        <div class="air-setting">
+          <div class="subhead" id="airModeLabel" data-i18n="mode">Mode</div>
+          <div id="airModes" class="air-options" role="group" aria-labelledby="airModeLabel"></div>
+        </div>
+        <div class="air-setting">
+          <div class="subhead" id="airScreenLabel" data-i18n="screen">Display</div>
+          <div id="airScreen" class="air-options" role="group" aria-labelledby="airScreenLabel"></div>
+        </div>
+        <div class="air-setting">
+          <div class="subhead" id="airFanLabel" data-i18n="fan">Fan level</div>
+          <div id="airFan" class="air-options" role="group" aria-labelledby="airFanLabel"></div>
+        </div>
+        <div id="airSpeed">
+          <label class="subhead" for="airFavSpeed" data-i18n="fav_speed">Favorite speed (RPM)</label>
+          <output id="airSpeedValue" for="airFavSpeed">—</output>
+          <input type="range" id="airFavSpeed" disabled />
+        </div>
+        <div class="air-options toggles">
+          <button class="pill toggle" disabled data-air-toggle="anion"><i data-icon="sparkles"></i> <span data-i18n="ionizer">Ionizer</span></button>
+          <button class="pill toggle" disabled data-air-toggle="child_lock"><i data-icon="lock"></i> <span data-i18n="child_lock">Child lock</span></button>
+          <button class="pill toggle" disabled data-air-toggle="buzzer"><i data-icon="volume"></i> <span data-i18n="buzzer">Buzzer</span></button>
+        </div>
+
         <details id="purifierDetails" class="maint">
           <summary data-xiaomi="airMaintenance">Purifier filter and motor readings</summary>
           <p class="readout" aria-live="polite"></p>
           <dl class="xiaomi-fields"></dl>
         </details>
 
-        <details id="airHistory">
+        <details id="airHistory" class="maint">
           <summary data-i18n="air_history">Air quality over 24 hours</summary>
           <table><thead><tr><th data-i18n="hour">Hour</th><th>PM2.5 (µg/m³)</th><th>°C</th><th>% RH</th></tr></thead>
             <tbody id="airHours"></tbody></table>
           <p id="airHistoryStatus" role="status"></p>
         </details>
-        <div class="btn-row wrap">
-          <button class="pill" data-air-power="on"><i data-icon="power"></i> <span data-i18n="on">On</span></button>
-          <button class="pill danger" data-air-power="off"><i data-icon="power-off"></i> <span data-i18n="off">Off</span></button>
-        </div>
-
-        <div class="subhead" data-i18n="mode">Mode</div>
-        <div id="airModes" class="btn-row wrap"></div>
-
-        <div class="subhead" data-i18n="fan">Fan level</div>
-        <div id="airFan" class="btn-row wrap"></div>
-
-        <div class="subhead" data-i18n="fav_speed">Favorite speed (RPM)</div>
-        <input type="range" id="airFavSpeed" min="200" max="2300" step="50" value="800" data-i18n-label="fav_speed" aria-label="Favorite speed" />
-
-        <div class="control-row">
-          <label><span data-i18n="screen">Screen</span>
-            <select id="airScreen"></select>
-          </label>
-        </div>
-        <div class="btn-row wrap toggles">
-          <button class="pill toggle" data-air-toggle="anion"><i data-icon="sparkles"></i> <span data-i18n="ionizer">Ionizer</span></button>
-          <button class="pill toggle" data-air-toggle="child_lock"><i data-icon="lock"></i> <span data-i18n="child_lock">Child lock</span></button>
-          <button class="pill toggle" data-air-toggle="buzzer"><i data-icon="volume"></i> <span data-i18n="buzzer">Buzzer</span></button>
-        </div>
       </section>
 
       <!-- Camera -->

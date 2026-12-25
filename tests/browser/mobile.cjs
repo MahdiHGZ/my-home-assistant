@@ -27,6 +27,30 @@ async function checkControls(page) {
   assert.deepEqual(issues, []);
 }
 
+async function checkPurifier(page, touch) {
+  const sleep = page.locator('[data-air-mode="1"]');
+  const displayOff = page.locator('[data-air-screen="0"]');
+  for (const control of [sleep, displayOff]) {
+    assert.ok(await control.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      const bottom = innerWidth <= 600 ? document.querySelector("nav").getBoundingClientRect().top : innerHeight;
+      return bounds.top >= document.querySelector("header").getBoundingClientRect().bottom && bounds.bottom <= bottom;
+    }), "Sleep and display off are fully visible when the purifier opens");
+  }
+  // Alternate between bedtime and daytime for successive languages.
+  const bedtime = (await sleep.getAttribute("aria-pressed")) === "false";
+  const mode = bedtime ? sleep : page.locator('[data-air-mode="0"]');
+  const screen = bedtime ? displayOff : page.locator('[data-air-screen="1"]');
+  const activate = button => touch ? button.tap() : button.press("Enter");
+  const selected = button => button.evaluate(el => el.getAttribute("aria-pressed") === "true");
+  await activate(mode);
+  await page.waitForFunction(el => el.getAttribute("aria-pressed") === "true", await mode.elementHandle());
+  assert.equal(await selected(screen), false, "Changing mode leaves the display alone");
+  await activate(screen);
+  await page.waitForFunction(el => el.getAttribute("aria-pressed") === "true", await screen.elementHandle());
+  assert.ok(await selected(mode), "Changing the display leaves the mode alone");
+}
+
 async function checkPhone(page) {
   const nav = name => page.locator(`[data-tab="${name}"]`);
   const home = nav("home");
@@ -45,6 +69,7 @@ async function checkPhone(page) {
     return document.activeElement === heading && top >= document.querySelector("header").getBoundingClientRect().bottom
       && top < document.querySelector("nav").getBoundingClientRect().top;
   }), "Purifier opens in view with heading focus");
+  await checkPurifier(page, true);
   await page.locator("#airCard .device-jump").tap();
   assert.ok(await page.locator("#vacuumCard h2").evaluate(el => el === document.activeElement));
   assert.ok(await page.evaluate(() => document.querySelector(".dpad .left").getBoundingClientRect().x
@@ -89,6 +114,7 @@ async function checkDesktop(page) {
     const rail = document.documentElement.dir === "rtl" ? nav.left >= main.right : nav.right <= main.left;
     return rail && air.top === vacuum.top && (air.right <= vacuum.left || vacuum.right <= air.left);
   }), "Desktop rail and both appliances fit side by side");
+  await checkPurifier(page, false);
   for (const [tab, left, right] of [
     ["lights", ".lighting-targets", ".lighting-controls"],
     ["camera", ".camera-controls", ".camera-media"],
