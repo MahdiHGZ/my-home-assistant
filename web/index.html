@@ -421,18 +421,40 @@
 
       <!-- Camera -->
       <section class="card tab-hidden" id="cameraCard">
-        <div class="card-head"><h2><i data-icon="camera"></i> <span data-i18n="camera">Camera</span></h2></div>
+        <div class="card-head">
+          <h2><i data-icon="camera"></i> <span data-i18n="camera">Camera</span></h2>
+          <span class="camera-count"><i data-icon="photos"></i><span id="cameraCount" hidden></span></span>
+        </div>
         <div class="camera-layout">
-          <div class="camera-controls">
-            <div class="btn-row wrap">
-              <button class="pill" id="captureBtn"><i data-icon="camera"></i> <span data-i18n="capture">Capture</span></button>
-              <button class="pill" id="captureFlashBtn"><i data-icon="zap"></i> <span data-i18n="capture_flash">Capture + flash</span></button>
-            </div>
-            <div id="cameraTools"></div>
-          </div>
           <div class="camera-media">
-            <div id="momentLatest" class="moment-latest"></div>
-            <div id="momentGallery" class="gallery"></div>
+            <div id="cameraSaved">
+              <div class="camera-meta">
+                <strong data-i18n="last_capture">Last capture</strong>
+                <time id="cameraLastTime" hidden></time>
+              </div>
+              <div id="momentLatest" class="moment-latest"></div>
+              <div id="cameraEmpty" hidden><i data-icon="photos"></i><span data-i18n="no_capture">No captures yet</span></div>
+            </div>
+            <div id="cameraPreview" hidden>
+              <div class="camera-meta">
+                <strong data-i18n="preview_unsaved">Preview · Not saved</strong>
+                <button id="cameraClosePreview" class="pill" data-i18n-label="preview_close"><i data-icon="close"></i></button>
+              </div>
+              <div id="cameraFrame"></div>
+            </div>
+          </div>
+          <div class="camera-controls">
+            <div id="cameraActions">
+              <button class="pill" id="cameraPreviewBtn" disabled><i data-icon="eye"></i> <span data-i18n="preview">Preview</span></button>
+              <button class="pill" id="captureBtn" disabled><i data-icon="camera"></i> <span data-i18n="capture">Capture</span></button>
+              <button class="pill" id="captureFlashBtn" disabled><i data-icon="zap"></i> <span data-i18n="capture_flash">Flash shot</span></button>
+            </div>
+            <p id="cameraActionStatus" role="status"></p>
+            <div id="cameraTools"></div>
+            <div id="cameraHistory" hidden>
+              <h3 class="subhead" data-i18n="earlier_moments">Earlier moments</h3>
+              <div id="momentGallery" class="gallery"></div>
+            </div>
           </div>
         </div>
       </section>

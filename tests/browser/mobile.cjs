@@ -51,6 +51,35 @@ async function checkPurifier(page, touch) {
   assert.ok(await selected(mode), "Changing the display leaves the mode alone");
 }
 
+async function checkCamera(page, touch) {
+  const latest = page.locator("#momentLatest img");
+  const previous = await latest.getAttribute("src");
+  const count = await page.locator("#cameraCount").textContent();
+  const activate = selector => touch ? page.locator(selector).tap() : page.locator(selector).press("Enter");
+  await page.locator("#cameraPreviewBtn:enabled").waitFor();
+  await activate("#cameraPreviewBtn");
+  await page.locator("#cameraFrame img").waitFor();
+  assert.ok(await latest.isHidden(), "Saved image is distinct from unsaved preview");
+  assert.equal(await page.locator("#cameraCount").textContent(), count);
+  assert.ok(await page.evaluate(() => {
+    const top = document.querySelector("header").getBoundingClientRect().bottom;
+    const bottom = innerWidth <= 600 ? document.querySelector("nav").getBoundingClientRect().top : innerHeight;
+    return ["#cameraFrame img", "#captureBtn", "#cameraClosePreview"].every(selector => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return rect.top >= top && rect.bottom <= bottom;
+    });
+  }), "Preview, close and capture fit together");
+  await checkControls(page);
+  await activate("#captureBtn");
+  await page.waitForFunction(previous => {
+    const latest = document.querySelector("#momentLatest img");
+    return latest && latest.getAttribute("src") !== previous && !document.querySelector("#cameraFrame img");
+  }, previous);
+  assert.ok(await page.locator("#momentGallery img").evaluateAll(images =>
+    images.length && images.every(img => img.src !== document.querySelector("#momentLatest img").src)
+  ), "Earlier shots exclude the latest capture");
+}
+
 async function checkPhone(page) {
   const nav = name => page.locator(`[data-tab="${name}"]`);
   const home = nav("home");
@@ -81,6 +110,7 @@ async function checkPhone(page) {
 
   for (const tab of ["lights", "rooms", "camera"]) {
     await nav(tab).tap();
+    if (tab === "camera") await checkCamera(page, true);
     if (tab === "rooms") {
       const controls = page.locator(".room-device .btn-row").first();
       await controls.waitFor();
@@ -90,11 +120,11 @@ async function checkPhone(page) {
     await page.locator("main details:visible").evaluateAll(items => items.forEach(item => item.open = true));
     await checkControls(page);
   }
-  const del = page.locator("#momentGallery .del").first();
+  const del = page.locator("#momentLatest .del");
   assert.ok(await del.evaluate(button => {
     const color = () => getComputedStyle(button).backgroundColor;
     const before = color();
-    button.dispatchEvent(new PointerEvent("pointerdown"));
+    button.dispatchEvent(new PointerEvent("pointerdown", {isPrimary: true}));
     const holding = color();
     button.dispatchEvent(new PointerEvent("pointercancel"));
     return before !== holding && before === color();
@@ -120,6 +150,7 @@ async function checkDesktop(page) {
     ["camera", ".camera-controls", ".camera-media"],
   ]) {
     await page.locator(`[data-tab="${tab}"]`).tap();
+    if (tab === "camera") await checkCamera(page, false);
     await checkControls(page);
     assert.ok(await page.evaluate(([a, b]) => {
       const first = document.querySelector(a).getBoundingClientRect();

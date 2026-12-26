@@ -545,10 +545,88 @@ select:focus { border-color: var(--accent); }
 .dpad-btn.stop { grid-area: 2 / 2; color: var(--bad); border-color: rgba(251, 113, 133, 0.2); }
 .dpad-btn.right { grid-area: 2 / 3; } .dpad-btn.down { grid-area: 3 / 2; }
 
-/* Camera Section */
-.moment-latest { margin-top: 16px; }
+/* One viewer for either a retained capture or a temporary, unsaved frame. */
+.camera-count, .camera-meta { display: flex; align-items: center; gap: 7px; }
+.camera-count, .camera-meta time { font-size: 14px; color: var(--muted); }
+.camera-count:has([hidden]) { display: none; }
+.camera-count .ic, #cameraPreview strong { color: var(--accent); }
+.camera-count .ic { width: 18px; height: 18px; }
+.camera-layout { display: grid; gap: 16px; align-items: start; }
+.camera-media, .camera-controls { min-width: 0; }
+.camera-meta { min-height: 44px; margin-block-end: 8px; font-size: 15px; }
+#cameraSaved { position: relative; }
+#cameraSaved:has(#cameraEmpty:not([hidden])) .camera-meta { display: none; }
+#cameraSaved .camera-meta {
+  padding-inline-end: 102px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+#cameraClosePreview { flex: none; min-width: 44px; min-height: 44px; padding: 0; margin-inline-start: auto; }
+#cameraEmpty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 140px;
+  gap: 12px;
+  color: var(--muted);
+  border-radius: var(--radius-inner);
+  background: var(--theme-control);
+}
+#cameraEmpty .ic { height: 32px; width: 32px; }
+#cameraCard .moment-latest { margin: 0; }
+#cameraCard .moment-latest .gallery-item { position: static; }
+#cameraCard .moment-latest .img-actions { inset-block-start: 0; inset-inline-end: 0; }
+#cameraCard .moment-latest .img-btn {
+  width: 44px; height: 44px;
+  border-color: var(--line); background: var(--theme-control); color: var(--text);
+}
+#cameraCard .img-btn.del:hover { color: var(--bad); border-color: currentColor; }
+#cameraCard .camera-media img {
+  width: 100%;
+  max-height: 46vh;
+  max-height: 46dvh;
+  object-fit: contain;
+  display: block;
+  background: #070a16;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+#cameraActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 6px;
+}
+#cameraActions .pill {
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 3px;
+  line-height: 1.25;
+  flex-direction: column;
+}
+#cameraActions .ic { width: 20px; height: 20px; color: var(--accent); }
+#cameraActions #captureBtn { border-color: var(--accent); color: var(--accent); }
+#cameraActionStatus, #cameraTools > p { color: var(--muted); font-size: 14px; margin: 10px 0; }
+#cameraActionStatus:empty { display: none; }
+#cameraActionStatus.warning { color: var(--warn); }
+#cameraTools .maint { padding-block-start: 4px; margin-block-start: 6px; }
+#cameraTools summary { min-height: 44px; }
+#cameraTools .maint > summary .ic { color: var(--accent); }
+#cameraTools .maint > summary::before { order: 1; margin-inline-start: auto; margin-inline-end: 5px; }
+#cameraTools .camera-query { display: flex; align-items: end; gap: 6px; margin-block-start: 8px; }
+#cameraTools .camera-query p { min-width: 0; flex: 1; margin: 0; }
+#cameraTools .camera-query .pill { margin: 0; padding-inline: 10px; flex: none; min-height: 44px; }
+#cameraTools .camera-query input { min-height: 44px; max-width: 100%; }
+#cameraTools .camera-results { padding-inline: 0; list-style: none; }
+.camera-results li { padding-block: 10px; border-top: 1px solid var(--line); }
+#cameraHistory .subhead { margin-block: 14px 8px; }
+#cameraHistory .gallery { margin: 0; }
+#cameraCard .gallery-item > a { display: block; }
+#cameraCard .gallery .gallery-item img { display: block; }
+
 .gallery-item { margin: 0; position: relative; }
-.moment-latest .gallery-item img { width: 100%; border-radius: 18px; border: 1px solid var(--line); display: block; animation: fadein .5s cubic-bezier(0.16, 1, 0.3, 1); }
+.moment-latest .gallery-item img { animation: fadein .5s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadein { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
 .gallery .gallery-item a img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); transition: all .2s; }
@@ -559,7 +637,6 @@ select:focus { border-color: var(--accent); }
   position: absolute; top: 8px; inset-inline-end: 8px;
   display: flex; gap: 8px; z-index: 2;
 }
-.moment-latest .img-actions { top: 12px; inset-inline-end: 12px; }
 .img-btn {
   width: 32px; height: 32px; flex: none; padding: 0;
   display: grid; place-items: center; cursor: pointer;
@@ -568,13 +645,12 @@ select:focus { border-color: var(--accent); }
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   transition: all 0.2s;
 }
-.moment-latest .img-btn { width: 38px; height: 38px; }
 .img-btn .ic { width: 16px; height: 16px; }
 .moment-latest .img-btn .ic { width: 18px; height: 18px; }
 .img-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(7, 10, 22, 0.85); }
 .img-btn:active { transform: scale(0.92); }
 .img-btn.del:hover { border-color: var(--bad); color: var(--bad); }
-.img-btn.del.holding { color: #fff; border-color: var(--bad); background: var(--bad); }
+#cameraCard .img-btn.del.holding { color: #fff; border-color: var(--bad); background: var(--bad); }
 
 /* Chat Assistant Panel */
 .chat-log { display: flex; flex-direction: column; gap: 10px; max-height: 350px; overflow-y: auto; margin: 16px 0; padding-right: 4px; }

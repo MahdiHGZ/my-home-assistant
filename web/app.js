@@ -29,6 +29,9 @@ const ICONS = {
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   vacuum: '<circle cx="12" cy="12" r="9"/><path d="M4 13h16"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/>',
   wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -115,12 +118,15 @@ const I18N = {
     volume: "Volume", drive: "Manual drive", maintenance: "Maintenance",
     mode: "Mode", fan: "Fan level", fav_speed: "Favorite speed (RPM)", screen: "Display",
     ionizer: "Ionizer", child_lock: "Child lock", buzzer: "Buzzer",
-    capture: "Capture", capture_flash: "Capture + flash", capturing: "capturing…",
+    preview: "Preview", preview_close: "Close preview", preview_unsaved: "Preview · Not saved",
+    earlier_moments: "Earlier moments", confirm_delete: "Delete this saved photo?",
+    capture: "Capture", capture_flash: "Flash shot", capturing: "capturing…",
     chat_hint: "Give one command — she acts and replies. Each command is independent (no memory of past messages).",
     chat_placeholder: "e.g. Set the lights warm and start the vacuum", send: "Send",
     thinking: "thinking…", model_loading: "(loading the model — the first reply is slow)",
     captured: "Captured", done: "Done", hold_stop: "Hold to stop",
     download: "Download", delete: "Delete", deleted: "Deleted", hold_delete: "Hold to delete",
+    latest_moment_alt: "Latest camera capture", moment_alt: "Camera capture",
     delete_pass_prompt: "Delete password:",
     undone: "Undone", undo_q: "Undo latest change", off_done: "All lights off",
     m_battery: "Battery", m_status: "Status", m_suction: "Suction", m_area: "Area",
@@ -154,12 +160,15 @@ const I18N = {
     volume: "صدا", drive: "هدایت دستی", maintenance: "قطعات مصرفی",
     mode: "حالت", fan: "سرعت فن", fav_speed: "سرعت دلخواه (RPM)", screen: "نمایشگر",
     ionizer: "یونیزر", child_lock: "قفل کودک", buzzer: "بوق",
+    preview: "پیش‌نمایش", preview_close: "بستن پیش‌نمایش", preview_unsaved: "پیش‌نمایش · ذخیره نشده",
+    earlier_moments: "عکس‌های قبلی", confirm_delete: "این عکس ذخیره‌شده حذف شود؟",
     capture: "عکس", capture_flash: "عکس با فلاش", capturing: "در حال گرفتن…",
     chat_hint: "یک دستور بدهید — عمل می‌کند و پاسخ می‌دهد. هر دستور مستقل است (حافظه‌ای از پیام‌های قبلی ندارد).",
     chat_placeholder: "مثلاً: چراغ‌ها را گرم کن و جارو را روشن کن", send: "ارسال",
     thinking: "در حال فکر…", model_loading: "(در حال بارگذاری مدل — پاسخ اول کند است)",
     captured: "ثبت شد", done: "انجام شد", hold_stop: "برای توقف نگه دارید",
     download: "دانلود", delete: "حذف", deleted: "حذف شد", hold_delete: "برای حذف نگه دارید",
+    latest_moment_alt: "آخرین عکس دوربین", moment_alt: "عکس دوربین",
     delete_pass_prompt: "رمز حذف:",
     undone: "واگرد شد", undo_q: "واگرد آخرین تغییر", off_done: "همه چراغ‌ها خاموش شد",
     m_battery: "باتری", m_status: "وضعیت", m_suction: "مکش", m_area: "مساحت",
@@ -208,6 +217,8 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
+  document.querySelectorAll("[data-i18n-alt]").forEach((el) => { el.alt = t(el.dataset.i18nAlt); });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   $("#langBtn").textContent = lang === "fa" ? "EN" : "FA";
   $("#liveText").textContent = t($("#liveDot").classList.contains("err") ? "offline" : "live");
   if (caps) {
@@ -720,7 +731,8 @@ function momentTile(src, { large = false } = {}) {
   link.rel = "noopener";
   const img = document.createElement("img");
   img.src = src + "?thumb=1";
-  img.alt = "moment";
+  img.dataset.i18nAlt = large ? "latest_moment_alt" : "moment_alt";
+  img.alt = t(img.dataset.i18nAlt);
   img.loading = "lazy";
   img.decoding = "async";
   link.append(img);
@@ -734,15 +746,29 @@ function momentTile(src, { large = false } = {}) {
   dl.setAttribute("download", "");
   dl.title = t("download");
   dl.setAttribute("aria-label", t("download"));
+  dl.dataset.i18nTitle = "download";
+  dl.dataset.i18nLabel = "download";
   dl.innerHTML = svgFor("download");
   dl.addEventListener("click", (e) => e.stopPropagation());
 
   const del = document.createElement("button");
+  del.type = "button";
   del.className = "img-btn del hold-btn";
   del.title = t("hold_delete");
-  del.setAttribute("aria-label", t("delete"));
+  del.setAttribute("aria-label", t("hold_delete"));
+  del.dataset.i18nTitle = "hold_delete";
+  del.dataset.i18nLabel = "hold_delete";
   del.innerHTML = svgFor("trash");
-  wireHoldButton(del, 600, () => deleteMoment(src), "hold_delete");
+  const canDelete = () => del.isConnected && !document.hidden &&
+    !del.closest("[hidden], .tab-hidden, details:not([open])");
+  wireHoldButton(del, 600, () => {
+    if (canDelete()) deleteMoment(src);
+  }, "hold_delete");
+
+  // Keyboard and assistive activation have no pointer hold. Require confirmation.
+  del.addEventListener("click", event => {
+    if (event.detail === 0 && canDelete() && confirm(t("confirm_delete"))) deleteMoment(src);
+  });
 
   actions.append(dl, del);
   fig.append(link, actions);
@@ -750,29 +776,43 @@ function momentTile(src, { large = false } = {}) {
 }
 
 function renderMoments(m) {
-  const word = m.count === 1 ? t("moments_one") : t("moments_many");
-  if (typeof dashboardUI === "undefined") setStat("#statCamera", `${m.count} ${word}`);
+  const hasCount = Number.isInteger(m.count) && m.count >= 0;
+  const word = t(m.count === 1 ? "moments_one" : "moments_many");
+  const countText = hasCount ? `${m.count.toLocaleString(lang)} ${word}` : "";
+  if (typeof dashboardUI === "undefined") setStat("#statCamera", countText);
 
+  const latestSrc = isMomentPath(m.latest) ? m.latest : "";
   const latest = $("#momentLatest");
-  if (m.latest) {
-    if (latest.dataset.src !== m.latest) {
-      latest.dataset.src = m.latest;
-      latest.innerHTML = "";
-      latest.appendChild(momentTile(m.latest, { large: true }));
-    }
+  if (!latestSrc || latest.dataset.src !== latestSrc) {
+    latest.dataset.src = latestSrc;
+    latest.replaceChildren(...(latestSrc ? [momentTile(latestSrc, { large: true })] : []));
+  }
+  $("#cameraEmpty").hidden = Boolean(latestSrc);
+
+  const time = $("#cameraLastTime");
+  const date = Number.isFinite(m.latest_at) ? new Date(m.latest_at * 1000) : null;
+  if (latestSrc && date && Number.isFinite(date.getTime())) {
+    time.dateTime = date.toISOString();
+    time.textContent = new Intl.DateTimeFormat(lang, { dateStyle: "short", timeStyle: "short" }).format(date);
+    time.hidden = false;
   } else {
-    latest.dataset.src = "";
-    latest.innerHTML = "";
+    time.removeAttribute("datetime");
+    time.textContent = "";
+    time.hidden = true;
   }
 
   const gallery = $("#momentGallery");
-  const recent = (m.recent || []).slice(0, 8);
-  const key = recent.join("|");
+  const recent = [...new Set(Array.isArray(m.recent) ? m.recent : [])]
+    .filter(src => src !== latestSrc && isMomentPath(src)).slice(0, 8);
+  const key = JSON.stringify(recent);
   if (gallery.dataset.key !== key) {
     gallery.dataset.key = key;
-    gallery.innerHTML = "";
-    recent.forEach((src) => gallery.appendChild(momentTile(src)));
+    gallery.replaceChildren(...recent.map(src => momentTile(src)));
   }
+  $("#cameraHistory").hidden = !recent.length;
+  const count = $("#cameraCount");
+  count.textContent = countText;
+  count.hidden = !hasCount;
 }
 
 async function sendPanelAlert(level) {
@@ -1033,10 +1073,6 @@ function wireEvents() {
     if (result === null || previous !== lastStatus) renderAirControls(lastStatus?.purifier || {});
   });
 
-  // Camera
-  $("#captureBtn").addEventListener("click", () => capture(false));
-  $("#captureFlashBtn").addEventListener("click", () => capture(true));
-
   // Panel alert (popup on the wall touch controller)
   $("#alertForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1083,6 +1119,7 @@ function wireHoldButton(btn, ms, fire, hintKey = "hold_stop") {
     btn.style.removeProperty("--hold-ms");
   };
   btn.addEventListener("pointerdown", (e) => {
+    if (timer || e.isPrimary === false || e.button > 0) return;
     e.preventDefault();
     btn.style.setProperty("--hold-ms", `${ms}ms`);
     btn.classList.add("holding");
@@ -1211,28 +1248,6 @@ async function loadRooms() {
     if (r.available === false) return;
     buildRoomChips(r.rooms || []);
   } catch (_) { /* rooms stay hidden */ }
-}
-
-async function capture(flash) {
-  const btn = flash ? $("#captureFlashBtn") : $("#captureBtn");
-  const html = btn.innerHTML;
-  btn.innerHTML = svgFor("refresh") + `<span>${t("capturing")}</span>`;
-  btn.querySelector(".ic").style.animation = "spin 1s linear infinite";
-  btn.disabled = true;
-  try {
-    const res = await api("POST", "/api/camera/capture", { flash });
-    if (isMomentPath(res.image)) {
-      $("#momentLatest").replaceChildren(momentTile(res.image, { large: true }));
-      $("#momentLatest").dataset.src = "";  // let renderMoments rebuild with overlay actions
-    }
-    toast(t("captured"), "good");
-    if (!sseConnected) setTimeout(pollStatus, 250);
-  } catch (e) {
-    toast(e.message, "bad");
-  } finally {
-    btn.innerHTML = html;
-    btn.disabled = false;
-  }
 }
 
 async function onChat(e) {
@@ -1529,6 +1544,7 @@ function initTabs() {
       });
     });
     
+    $("#cameraCard").dispatchEvent(new Event("camera-visibility"));
     if (initializing) return;
     if (returning && homeFocus?.isConnected && !homeFocus.closest("[hidden], .hidden, :disabled")) {
       window.scrollTo({ top: homeScroll, behavior: "instant" });

@@ -107,14 +107,14 @@ main .card, .dashboard { grid-column: 1 / -1; }
 }
 
 /* Keep related device controls together in each desktop column. */
-.lights-layout, .camera-layout {
+.lights-layout {
   display: grid;
   gap: 24px;
   align-items: start;
 }
 .lights-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lighting-controls, .camera-controls { min-width: 0; }
-.lighting-controls, .camera-media {
+.lighting-controls { min-width: 0; }
+.lighting-controls, .camera-controls {
   padding-inline-start: 24px;
   border-inline-start: 1px solid var(--line);
 }
@@ -136,14 +136,17 @@ main .card, .dashboard { grid-column: 1 / -1; }
 #lightingLibraryForm :is(label, .hint) { grid-column: 1 / -1; }
 #lightingLibraryForm .hint { margin: 0; }
 
-.camera-layout { grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr); }
+.camera-layout { grid-template-columns: minmax(0, 3fr) minmax(286px, 2fr); gap: 24px; }
+#cameraCard .camera-media img { max-height: 60vh; }
+#cameraActions .pill { min-height: 66px; }
+#cameraTools :is(input, select, textarea) { width: 100%; }
+#cameraTools input[type="checkbox"] { width: 18px; }
 .camera-controls .pill { overflow-wrap: anywhere; }
 #cameraTools > details { border-block-start: 1px solid var(--line); margin-block-start: 8px; }
 #cameraTools :is(p, ul):empty { display: none; }
 #cameraTools ul { padding-inline-start: 20px; }
 #cameraTools :is(a, li) { overflow-wrap: anywhere; }
 #cameraTools .pill { margin-block: 4px; margin-inline-end: 4px; }
-#cameraTools > div > img { display: block; border-radius: 12px; }
 #cameraTools label:has(select, textarea, input:not([type="checkbox"])), #lightingLibraryForm label {
   display: grid;
   gap: 6px;
@@ -156,9 +159,5 @@ main .card, .dashboard { grid-column: 1 / -1; }
 }
 #cameraTools input[type="checkbox"] { flex: 0 0 auto; accent-color: var(--accent); }
 #cameraTools textarea { resize: vertical; }
-#cameraCard .moment-latest { margin: 0; }
-#momentLatest:empty + #momentGallery { margin-block-start: 0; }
 #cameraCard .gallery { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
-#cameraCard .gallery-item > a { display: block; }
-#cameraCard .gallery .gallery-item img { display: block; }
 .img-btn { color: #f0f4fc; }

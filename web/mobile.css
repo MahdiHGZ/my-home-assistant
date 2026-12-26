@@ -212,6 +212,8 @@ main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12
 #airHistory :is(th, td):first-child { width: 27%; }
 #airHistory :is(th, td):nth-child(2) { width: 33%; }
 
+#cameraCard .card-head { margin-bottom: 10px; }
+#cameraActions .pill { font-size: 13px; }
 #cameraTools { margin-block-start: 10px; }
 #cameraTools > details { margin-block-start: 8px; border-block-start: 1px solid var(--line); }
 #cameraTools .pill { margin-block-end: 6px; margin-inline-end: 4px; }
@@ -225,15 +227,14 @@ main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12
   color: var(--accent);
 }
 #cameraCard .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-#cameraCard .gallery-item > a { display: block; border-radius: 12px; }
-#cameraCard .gallery .gallery-item img { display: block; }
+#cameraCard .gallery-item > a { border-radius: 12px; }
 #cameraCard .gallery .img-actions {
   position: static;
   justify-content: flex-end;
   gap: 6px;
   margin-block-start: 4px;
 }
-.img-btn, .moment-latest .img-btn {
+.img-btn {
   width: 44px;
   height: 44px;
   background: #070a16;
