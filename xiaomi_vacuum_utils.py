@@ -320,7 +320,7 @@ def get_status(device=None) -> dict[str, Any]:
     device = _ensure(device)
     status_props = [
         "status", "fault", "mode", "sweep_type", "suction_level",
-        "battery", "cleaning_time", "cleaning_area",
+        "battery", "cleaning_time", "cleaning_area", "volume",
         "door_state", "cloth_state",
         "suction_state", "water_state", "mop_route",
         "repeat_clean", "carpet_booster",
@@ -451,9 +451,8 @@ def start_room_sweep(room_ids: str, device=None) -> Any:
         device: MiotDevice or None.
     """
     device = _ensure(device)
-    logger.info("Vacuum: start room sweep — rooms %s.", room_ids)
-    siid, aiid = ACTION["start_room_sweep"]
-    return device.call_action_by(siid, aiid, [{"piid": 10, "value": room_ids}])
+    logger.info("Vacuum: start room sweep.")
+    return _call_action(device, "start_room_sweep", [{"piid": 10, "value": room_ids}])
 
 
 def start_vacuum_room_sweep(room_ids: str, device=None) -> Any:
@@ -843,9 +842,8 @@ def get_room_list(device=None) -> Any:
     """
     device = _ensure(device)
     cur_map_id = _get_prop(device, "current_map_id")
-    logger.info("Vacuum: get room list for map %s.", cur_map_id)
-    siid, aiid = ACTION["get_room_list"]
-    return device.call_action_by(siid, aiid, [{"piid": 2, "value": cur_map_id}])
+    logger.info("Vacuum: get room list.")
+    return _call_action(device, "get_room_list", [{"piid": 2, "value": cur_map_id}])
 
 
 def reset_map(device=None) -> Any:

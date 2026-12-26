@@ -1,0 +1,163 @@
+/* The navigation rail and content share a centered workspace on wide displays. */
+:root { --nav-clearance: 24px; }
+.dashboard-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px minmax(0, min(1200px, 100% - 228px)) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+.topbar {
+  grid-column: 1 / -1;
+  padding-inline: max(24px, (100% - 1380px) / 2);
+  margin-bottom: 16px;
+}
+.bottom-nav {
+  position: sticky;
+  top: 100px;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  grid-column: 2;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  padding: 10px;
+  gap: 6px;
+  box-shadow: var(--shadow);
+  z-index: 1;
+}
+.nav-tab {
+  flex: none;
+  flex-direction: row;
+  justify-content: start;
+  height: auto;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 12px;
+}
+.nav-tab .nav-text { font-size: 15px; }
+.nav-tab:is(:hover, .active) { background: var(--theme-control); }
+.nav-tab.active .nav-icon { background: transparent; }
+.device-jump { display: none; }
+main {
+  margin: 0;
+  min-width: 0;
+  grid-column: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-inline: 18px 0;
+  gap: 14px;
+  align-items: start;
+}
+main .card, .dashboard { grid-column: 1 / -1; }
+#alertForm input { flex: 1 1 180px; }
+#alertForm .pill { flex: 1 1 auto; }
+#preferencesCard .dashboard-options { font-size: 15px; }
+#routineForm, .room-device-settings[open] { display: grid; gap: 8px; }
+#routineForm label, .room-device-settings label { display: grid; gap: 6px; }
+#routineParams { display: flex; flex-wrap: wrap; gap: 8px; }
+#routineSteps:empty { display: none; }
+.card input:not([type="range"], [type="checkbox"], [type="color"], [type="file"]), .card textarea {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--theme-control);
+  color: var(--text);
+  font: inherit;
+}
+.card input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); vertical-align: middle; }
+#roomCard .room-device-settings input { margin-inline-start: 0; }
+#roomDeviceList .room-device { min-width: 0; }
+#roomCard > label { display: flex; align-items: center; gap: 10px; }
+#roomFilter { min-width: 0; }
+.control-row label, .hint { font-size: 14px; }
+.readout .metric { padding: 12px; }
+#airHistory table { table-layout: fixed; }
+.card fieldset { min-width: 0; margin-inline: 0; }
+@media (max-width: 1190px) {
+  main > div > .card { padding: 18px; }
+}
+:is(#routinesCard, #cleaningAirCard, #preferencesCard, #panelAlertCard, #vacuumCard, #airCard) {
+  grid-column: auto;
+}
+.dashboard { gap: 12px; }
+.dashboard .stat { grid-column: auto; }
+#roomDeviceList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+#alertForm, .lighting-actions, #cameraTools { margin-block-start: 12px; }
+.card :is(input, select, textarea) { max-width: 100%; }
+.control-row label { min-width: 0; }
+.card .pill { min-width: 0; max-width: 100%; }
+.card summary { padding-block: 8px; }
+@media (min-width: 1190px) {
+  .dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card.stat { padding: 14px; }
+  .stat-link { gap: 8px; }
+  #overviewScene { flex-direction: column; gap: 4px; max-width: 100%; font-size: 13px; }
+  #statLights .overview-actions { max-width: 40%; }
+  #overviewScene { padding-inline: 6px; }
+  #airStatus > span:first-child { flex-basis: 100%; }
+}
+@media (max-height: 480px) {
+  .bottom-nav { top: 12px; max-height: calc(100vh - 24px); }
+}
+
+/* Keep related device controls together in each desktop column. */
+.lights-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+.lights-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lighting-controls { min-width: 0; }
+.lighting-controls, .camera-controls {
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--line);
+}
+.lights-layout .subhead:first-child { margin-block-start: 0; }
+.lights-layout .bulb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lights-layout .bulb { min-width: 0; padding-inline: 8px; }
+.lights-layout :is(.name, .meta, .pill) { overflow-wrap: anywhere; }
+.lights-layout .slider-row input[type="range"] { min-width: 0; margin-inline: 0; }
+.lights-layout .warm-cool span { flex: none; white-space: nowrap; }
+[dir="rtl"] .lights-layout #colorTemp { background: linear-gradient(270deg, #ffb46b, #fff6e8 50%, #cfe3ff); }
+.lights-layout .color-pick, .lights-layout .round-btn { background-color: var(--theme-control); }
+.lights-layout .color-pick + .chips { align-items: center; }
+#lightingLibrary { border-block-start: 1px solid var(--line); }
+#lightingLibraryForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#lightingLibraryForm :is(label, .hint) { grid-column: 1 / -1; }
+#lightingLibraryForm .hint { margin: 0; }
+
+.camera-layout { grid-template-columns: minmax(0, 3fr) minmax(286px, 2fr); gap: 24px; }
+#cameraCard .camera-media img { max-height: 60vh; }
+#cameraActions .pill { min-height: 66px; }
+#cameraTools :is(input, select, textarea) { width: 100%; }
+#cameraTools input[type="checkbox"] { width: 18px; }
+.camera-controls .pill { overflow-wrap: anywhere; }
+#cameraTools > details { border-block-start: 1px solid var(--line); margin-block-start: 8px; }
+#cameraTools :is(p, ul):empty { display: none; }
+#cameraTools ul { padding-inline-start: 20px; }
+#cameraTools :is(a, li) { overflow-wrap: anywhere; }
+#cameraTools .pill { margin-block: 4px; margin-inline-end: 4px; }
+#cameraTools label:has(select, textarea, input:not([type="checkbox"])), #lightingLibraryForm label {
+  display: grid;
+  gap: 6px;
+}
+#cameraTools label:has(input[type="checkbox"]) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 30px;
+}
+#cameraTools input[type="checkbox"] { flex: 0 0 auto; accent-color: var(--accent); }
+#cameraTools textarea { resize: vertical; }
+#cameraCard .gallery { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+.img-btn { color: #f0f4fc; }

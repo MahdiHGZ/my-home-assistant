@@ -258,7 +258,7 @@
     }
     const connection = ["vacuum_offline", "purifier_offline"].includes(routine.connection)
       ? " · " + local(routine.connection) : "";
-    const value = "S20 + " + local("purifier") + " · " + local(routine.phase) + connection;
+    const value = local(routine.phase) + connection;
     if (summary.textContent !== value) summary.textContent = value;
     previewRule();
   }

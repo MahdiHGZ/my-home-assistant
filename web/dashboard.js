@@ -2,6 +2,7 @@
 
 const dashboardUI = (() => {
   const labels = {
+    navigation: ["Main navigation", "ناوبری اصلی"],
     attention: ["Needs attention", "نیاز به توجه"],
     details: ["Details", "جزئیات"],
     stale_readings: ["Readings may be out of date", "ممکن است داده‌ها قدیمی باشند"],
@@ -21,14 +22,14 @@ const dashboardUI = (() => {
     position_y: ["Vertical position (%)", "موقعیت عمودی (٪)"],
     floorplan_error: ["Choose a PNG, JPEG or WebP image up to 2 MB.", "تصویر PNG، JPEG یا WebP تا ۲ مگابایت انتخاب کنید."],
     storage_error: ["This browser could not save the settings.", "مرورگر نتوانست تنظیمات را ذخیره کند."],
-    preferences: ["Dashboard settings", "تنظیمات داشبورد"],
+    preferences: ["Dashboard", "داشبورد"],
     theme: ["Theme", "پوسته"],
     theme_system: ["System", "سیستم"],
     theme_light: ["Light", "روشن"],
     theme_dark: ["Dark", "تیره"],
     bulb_accent: ["Use active bulb color as accent", "استفاده از رنگ لامپ روشن به‌عنوان رنگ تأکیدی"],
     time_order: ["Order cards by time of day", "مرتب‌سازی کارت‌ها بر اساس زمان روز"],
-    key_map: ["Keyboard shortcuts and keypad map", "میان‌برها و نقشهٔ صفحه‌کلید عددی"],
+    key_map: ["Keyboard & keypad", "صفحه‌کلید و میان‌برها"],
     dashboard_keys: ["Dashboard shortcuts", "میان‌برهای داشبورد"],
     physical_keys: ["Physical keypad", "صفحه‌کلید عددی"],
     print_keys: ["Print key map", "چاپ نقشهٔ کلیدها"],
@@ -134,6 +135,7 @@ const dashboardUI = (() => {
     if (vacuum.available && faulted) alert("vacuum", `${t("vacuum")} · ${fault(vacuum.fault)}`);
     if (!vacuum.available) alert("vacuum", `${t("vacuum")} · ${t("offline")}`);
     if (!purifier.available) alert("air", `${t("air_purifier")} · ${t("offline")}`);
+    else if (hasAirFault(purifier)) alert("air", `${t("air_purifier")} · ${fault(purifier.fault)}`);
     if (!lights.available || lights.ok === false) alert("lights", `${t("lights")} · ${t("offline")}`);
     if (snapshot.camera?.available === false) alert("camera", `${t("camera")} · ${t("offline")}`);
     if (snapshot._meta?.stale || Date.now() - receivedAt + (snapshot._meta?.age_ms || 0) >= 20000) {
@@ -151,9 +153,10 @@ const dashboardUI = (() => {
     if (working) urgent.push("vacuum");
     const on = purifier.power === "ON";
     const power = $("#overviewAirPower");
-    power.textContent = t(on ? "turn_off" : "turn_on");
+    power.title = `${t(on ? "turn_off" : "turn_on")} · ${t("air_purifier")}`;
+    power.setAttribute("aria-label", power.title);
     power.dataset.airPower = on ? "off" : "on";
-    power.hidden = !purifier.available;
+    power.hidden = !purifier.available || !["ON", "OFF"].includes(purifier.power);
     if (typeof vacuum.status === "number" && vacuum.available) {
       setStat("#statVacuum", `${t("unknown_status")} ${vacuum.status.toLocaleString(lang)}`);
     }
@@ -170,8 +173,21 @@ const dashboardUI = (() => {
       : minutes < 1440 ? [Math.floor(minutes / 60), "hour"]
         : [Math.floor(minutes / 1440), "day"];
     const relative = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-    setStat("#statCamera", valid ? `${t("last_capture")} · ${relative.format(-amount, unit)}`
-      : moments.latest ? t("last_capture") : t("no_capture"));
+    setStat("#statCamera", valid ? "" : moments.latest ? t("last_capture") : t("no_capture"), false,
+      valid ? [["history", t("last_capture"), relative.format(-amount, unit)]] : []);
+    const badge = $("#captureCount");
+    badge.hidden = !Number.isFinite(moments.count);
+    if (badge.hidden) {
+      badge.removeAttribute("title");
+      badge.querySelector("bdi").textContent = "";
+      badge.querySelector(".sr-only").textContent = "";
+    } else {
+      const count = moments.count.toLocaleString(lang);
+      const unitLabel = t(moments.count === 1 ? "moments_one" : "moments_many");
+      badge.title = `${count} ${unitLabel}`;
+      badge.querySelector("bdi").textContent = count;
+      badge.querySelector(".sr-only").textContent = " " + unitLabel;
+    }
   }
 
   function actionButton(label, fn) {
@@ -181,9 +197,9 @@ const dashboardUI = (() => {
     return button;
   }
 
-  function routeDevice(device, bulb) {
+  function routeDevice(device, bulb, source) {
     if (bulb) selectBulbs([bulb]);
-    showTab(...routes[device]);
+    showTab(...routes[device], source);
   }
 
   function selectBulbs(bulbs) {
@@ -233,7 +249,10 @@ const dashboardUI = (() => {
     const builtIn = (caps.scene_modes || []).find(mode => mode.key === "warm_white") || caps.scene_modes?.[0];
     const quick = $("#overviewScene");
     quick.hidden = !preferred && !builtIn;
-    quick.textContent = preferred?.name || trName(builtIn?.name) || "";
+    const sceneName = preferred?.name || trName(builtIn?.name) || "";
+    quick.querySelector("span").textContent = sceneName;
+    quick.title = `${t("run")} · ${sceneName}`;
+    quick.setAttribute("aria-label", quick.title);
     quick.onclick = (event) => preferred
       ? act("POST", "/api/lights/library/recall", { name: preferred.name }, { btn: event.currentTarget })
       : act("POST", "/api/lights/action", { action: "mode", mode: builtIn.key }, { btn: event.currentTarget });
@@ -429,6 +448,10 @@ const dashboardUI = (() => {
     for (const button of document.querySelectorAll("[data-overview-device]")) {
       button.setAttribute("aria-label", `${t("details")} · ${t(button.dataset.overviewDevice)}`);
     }
+    for (const button of document.querySelectorAll("#statVacuum .overview-actions [data-i18n-label]")) {
+      button.title = `${t(button.dataset.i18nLabel)} · ${t("vacuum")}`;
+      button.setAttribute("aria-label", button.title);
+    }
     if (!showTab) return;
     renderBulbSelection();
     renderRoomFilter();
@@ -452,21 +475,19 @@ const dashboardUI = (() => {
     }
     applyPreferences();
     document.querySelectorAll("[data-overview-device]").forEach(button => {
-      button.onclick = () => routeDevice(button.dataset.overviewDevice);
+      button.onclick = () => routeDevice(button.dataset.overviewDevice, null, button);
     });
-    const advanced = actionButton(t("advanced_settings"), () => {
+    $("#overviewAdvanced").onclick = event => {
       $("#s20Details").open = true;
-      showTab("appliances", "#s20Details summary");
-    });
-    advanced.dataset.i18n = "advanced_settings";
-    $("#statVacuum .overview-actions").append(advanced);
+      showTab("appliances", "#s20Details summary", event.currentTarget);
+    };
     document.addEventListener("keydown", event => {
       if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.repeat || event.isComposing ||
           event.target.closest?.("input, select, textarea, [contenteditable]")) return;
       const key = event.code.startsWith("Key") ? event.code.slice(3) : event.key.toUpperCase();
       if (!shortcutTabs[key]) return;
       event.preventDefault();
-      showTab(shortcutTabs[key], `.nav-tab[data-tab="${shortcutTabs[key]}"]`);
+      showTab(shortcutTabs[key]);
     });
     for (const [key, tab] of Object.entries(shortcutTabs)) {
       $(`.nav-tab[data-tab="${tab}"]`).setAttribute("aria-keyshortcuts", `Alt+Shift+${key}`);

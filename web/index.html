@@ -9,26 +9,55 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/mobile.css" media="screen and (max-width: 600px)" />
+  <link rel="stylesheet" href="/static/desktop.css" media="screen and (min-width: 960px)" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon.svg" />
 </head>
-<body>
+<body class="dashboard-page">
   <header class="topbar">
     <div class="brand">
       <span class="logo"><i data-icon="home"></i></span>
       <div>
         <h1>Coukab</h1>
         <p class="sub" data-i18n="sub">LAN home control</p>
+        <span class="live" role="status"><span id="liveDot" class="live-dot"></span><span id="liveText">live</span></span>
       </div>
     </div>
     <div class="topbar-right">
-      <span class="live"><span id="liveDot" class="live-dot"></span><span id="liveText" data-i18n="live">live</span></span>
       <a href="/setup" id="setupLink" class="pill">Setup</a>
       <button id="langBtn" class="icon-btn lang-btn" aria-label="Toggle language">FA</button>
       <button id="refreshBtn" class="icon-btn" aria-label="Refresh status"><i data-icon="refresh"></i></button>
     </div>
   </header>
+
+  <nav class="bottom-nav" data-i18n-label="navigation" aria-label="Main navigation">
+    <button class="nav-tab active" data-tab="home" aria-label="Home">
+      <span class="nav-icon"><i data-icon="home"></i></span>
+      <span class="nav-text" data-i18n="home">Home</span>
+    </button>
+    <button class="nav-tab" data-tab="lights" aria-label="Lights">
+      <span class="nav-icon"><i data-icon="bulb"></i></span>
+      <span class="nav-text" data-i18n="lights">Lights</span>
+    </button>
+    <button class="nav-tab" data-tab="appliances" aria-label="Devices">
+      <span class="nav-icon"><i data-icon="sliders"></i></span>
+      <span class="nav-text" data-i18n="devices">Devices</span>
+    </button>
+    <button class="nav-tab" data-tab="camera" aria-label="Camera">
+      <span class="nav-icon"><i data-icon="camera"></i></span>
+      <span class="nav-text" data-i18n="camera">Camera</span>
+    </button>
+    <button class="nav-tab" data-tab="rooms" aria-label="Rooms">
+      <span class="nav-icon"><i data-icon="rooms"></i></span>
+      <span class="nav-text" data-i18n="rooms">Rooms</span>
+    </button>
+    <button class="nav-tab hidden" data-tab="chat" aria-label="Assistant">
+      <span class="nav-icon"><i data-icon="chat"></i></span>
+      <span class="nav-text" data-i18n="khatoon">Khatoon</span>
+    </button>
+  </nav>
 
   <main>
     <section class="card" id="overviewAttention" aria-labelledby="attentionTitle" hidden>
@@ -37,44 +66,73 @@
     </section>
     <div class="sidebar-column">
       <!-- Dashboard -->
-      <section class="grid dashboard">
+      <section class="grid dashboard" data-i18n-label="home" aria-label="Home">
         <article class="card stat" id="statLights">
-          <div class="stat-icon" data-icon="bulb"></div>
-          <div class="stat-body"><h3 data-i18n="lights">Lights</h3><p class="stat-line">—</p></div>
+          <h3>
+            <button class="stat-link" data-overview-device="lights" aria-describedby="lightsStatus">
+              <span class="stat-icon" data-icon="bulb"></span>
+              <span class="stat-body">
+                <span class="stat-name"><span data-i18n="lights">Lights</span><i data-icon="chevron-right"></i></span>
+                <span class="stat-line" id="lightsStatus">—</span>
+              </span>
+            </button>
+          </h3>
           <div class="btn-row wrap overview-actions">
-            <button class="pill" id="overviewScene"></button>
-            <button class="pill" data-overview-device="lights" data-i18n="details">Details</button>
+            <button class="pill" id="overviewScene" hidden><i data-icon="sparkles"></i><span></span></button>
           </div>
         </article>
         <article class="card stat" id="statVacuum">
-          <div class="stat-icon" data-icon="vacuum"></div>
-          <div class="stat-body"><h3 data-i18n="vacuum">Vacuum</h3><p class="stat-line">—</p></div>
+          <h3>
+            <button class="stat-link" data-overview-device="vacuum" aria-describedby="vacuumStatus">
+              <span class="stat-icon" data-icon="vacuum"></span>
+              <span class="stat-body">
+                <span class="stat-name"><span data-i18n="vacuum">Vacuum</span><i data-icon="chevron-right"></i></span>
+                <span class="stat-line" id="vacuumStatus">—</span>
+              </span>
+            </button>
+          </h3>
           <div class="btn-row wrap overview-actions">
-            <button class="pill" id="overviewPause" data-vac="pause" data-i18n="pause">Pause</button>
-          <button class="pill" id="overviewDock" data-vac="dock" data-i18n="dock">Dock</button>
-            <button class="pill" data-overview-device="vacuum" data-i18n="details">Details</button>
+            <button hidden class="pill" id="overviewPause" data-vac="pause" data-i18n-label="pause"><i data-icon="pause"></i></button>
+            <button hidden class="pill" id="overviewDock" data-vac="dock" data-i18n-label="dock"><i data-icon="home"></i></button>
+            <button class="pill" id="overviewAdvanced" data-i18n-label="advanced_settings"><i data-icon="sliders"></i></button>
           </div>
         </article>
         <article class="card stat" id="statAir">
-          <div class="stat-icon" data-icon="wind"></div>
-          <div class="stat-body"><h3 data-i18n="air">Air</h3><p class="stat-line">—</p></div>
+          <h3>
+            <button class="stat-link" data-overview-device="air" aria-describedby="airStatus">
+              <span class="stat-icon" data-icon="wind"></span>
+              <span class="stat-body">
+                <span class="stat-name"><span data-i18n="air">Air</span><i data-icon="chevron-right"></i></span>
+                <span class="stat-line" id="airStatus">—</span>
+              </span>
+            </button>
+          </h3>
           <div class="btn-row wrap overview-actions">
-            <button class="pill" id="overviewAirPower" data-air-power="on"></button>
-            <button class="pill" data-overview-device="air" data-i18n="details">Details</button>
+            <button class="pill" id="overviewAirPower" data-air-power="on" hidden><i data-icon="power"></i></button>
           </div>
         </article>
         <article class="card stat" id="statCamera">
-          <div class="stat-icon" data-icon="camera"></div>
-          <div class="stat-body"><h3 data-i18n="camera">Camera</h3><p class="stat-line">—</p></div>
-          <div class="btn-row wrap overview-actions">
-            <button class="pill" data-overview-device="camera" data-i18n="details">Details</button>
-          </div>
+          <h3>
+            <button class="stat-link" data-overview-device="camera" aria-describedby="cameraStatus captureCount">
+              <span class="stat-icon" data-icon="camera"></span>
+              <span class="stat-body">
+                <span class="stat-name"><span data-i18n="camera">Camera</span><i data-icon="chevron-right"></i></span>
+                <span class="stat-line" id="cameraStatus">—</span>
+              </span>
+              <span id="captureCount" class="capture-count" hidden><i data-icon="photos"></i><bdi></bdi><span class="sr-only"></span></span>
+            </button>
+          </h3>
         </article>
       </section>
 
       <section class="card" id="cleaningAirCard">
         <details id="cleaningAirDetails">
-          <summary data-xiaomi="coordination">Vacuum and air purifier routine</summary>
+          <summary>
+            <i data-icon="vacuum"></i><i data-icon="wind"></i>
+            <span data-xiaomi="coordination">Vacuum and air purifier routine</span>
+            <span id="cleaningAirSummary"></span>
+            <i data-icon="chevron-down"></i>
+          </summary>
           <p id="cleaningAirState" aria-live="polite"></p>
           <form id="cleaningAirForm" hidden>
             <div class="control-row">
@@ -92,14 +150,13 @@
             <button type="submit" class="pill" data-xiaomi="save">Save</button>
           </form>
         </details>
-        <p id="cleaningAirSummary" class="readout"></p>
       </section>
 
       <section class="card" id="routinesCard">
-        <div class="card-head"><h2 data-i18n="routines">Routines</h2></div>
+        <div class="card-head"><h2><i data-icon="schedule"></i><span data-i18n="routines">Routines</span></h2></div>
         <div id="routineList"></div>
         <details id="routineEditor">
-          <summary data-i18n="edit_routine">Create or edit a routine</summary>
+          <summary><i data-icon="plus"></i><span data-i18n="edit_routine">Create or edit</span></summary>
           <form id="routineForm">
             <label><span data-i18n="routine_name">Name</span> <input id="routineName" maxlength="64" required /></label>
             <label><span data-i18n="daily_at">Daily time (optional, server time)</span> <input id="routineTime" type="time" /></label>
@@ -112,11 +169,11 @@
             </div>
           </form>
         </details>
-        <details id="runHistory"><summary data-i18n="recent_runs">Recent runs</summary><div id="runResults"></div></details>
+        <details id="runHistory"><summary><i data-icon="history"></i><span data-i18n="recent_runs">Recent runs</span></summary><div id="runResults"></div></details>
       </section>
 
-      <section class="card" id="roomCard">
-        <div class="card-head"><h2 data-i18n="rooms">Rooms</h2></div>
+      <section class="card tab-hidden" id="roomCard">
+        <div class="card-head"><h2><i data-icon="rooms"></i><span data-i18n="rooms">Rooms</span></h2></div>
         <details id="roomSetup">
           <summary data-i18n="floorplan_setup">Set up floor plan</summary>
           <label><span data-i18n="floorplan_image">Floor plan image</span>
@@ -130,9 +187,9 @@
         <ul id="roomDeviceList"></ul>
       </section>
       <section class="card" id="preferencesCard">
-        <div class="card-head"><h2 data-i18n="preferences">Dashboard settings</h2></div>
-        <div class="control-row">
-          <label><span data-i18n="theme">Theme</span>
+        <div class="card-head">
+          <h2><i data-icon="sliders"></i><span data-i18n="preferences">Dashboard</span></h2>
+          <label><span class="sr-only" data-i18n="theme">Theme</span>
             <select id="dashboardTheme">
               <option value="system" data-i18n="theme_system">System</option>
               <option value="light" data-i18n="theme_light">Light</option>
@@ -145,7 +202,7 @@
           <label><input type="checkbox" id="timeOrder" /> <span data-i18n="time_order">Order cards by time of day</span></label>
         </div>
         <details id="keyMap">
-          <summary data-i18n="key_map">Keyboard shortcuts and keypad map</summary>
+          <summary><i data-icon="keyboard"></i><span data-i18n="key_map">Keyboard &amp; keypad</span></summary>
           <div id="keyMapPrint">
             <h3 data-i18n="dashboard_keys">Dashboard shortcuts</h3>
             <ul id="dashboardKeys"></ul>
@@ -170,102 +227,118 @@
 
     <div class="content-grid">
       <!-- Lights -->
-      <section class="card" id="lightsCard">
+      <section class="card tab-hidden" id="lightsCard">
         <div class="card-head">
           <h2><i data-icon="bulb"></i> <span data-i18n="lights">Lights</span></h2>
           <span id="partyBadge" class="badge hidden"><i data-icon="party"></i><span id="partyBadgeText">party</span></span>
         </div>
 
-        <div class="subhead" data-i18n="target">Target</div>
-        <div id="bulbGrid" class="bulb-grid"></div>
-        <p class="hint" data-i18n="hint_target">Tap bulbs to target them. None selected = all.</p>
-        <div id="removedBulbSelection" hidden>
-          <span role="status"></span>
-          <button id="resetBulbSelection" type="button" class="pill" data-i18n="select_all_bulbs">Target all registered bulbs</button>
-        </div>
-        <div class="btn-row wrap target-power">
-          <button class="pill" id="targetsOn"><i data-icon="power"></i> <span data-i18n="on">On</span></button>
-          <button class="pill danger" id="targetsOff"><i data-icon="power-off"></i> <span data-i18n="off">Off</span></button>
-        </div>
+        <div class="lights-layout">
+          <div class="lighting-targets">
+            <div class="subhead" data-i18n="target">Target</div>
+            <div id="bulbGrid" class="bulb-grid"></div>
+            <p class="hint" data-i18n="hint_target">Tap bulbs to target them. None selected = all.</p>
+            <div id="removedBulbSelection" hidden>
+              <span role="status"></span>
+              <button id="resetBulbSelection" type="button" class="pill" data-i18n="select_all_bulbs">Target all registered bulbs</button>
+            </div>
+            <div class="btn-row wrap target-power">
+              <button class="pill" id="targetsOn"><i data-icon="power"></i> <span data-i18n="on">On</span></button>
+              <button class="pill danger" id="targetsOff"><i data-icon="power-off"></i> <span data-i18n="off">Off</span></button>
+            </div>
 
-        <div class="subhead" data-i18n="scenes">Scenes</div>
-        <div id="sceneBtns" class="btn-row wrap"></div>
+            <div class="subhead" data-i18n="scenes">Scenes</div>
+            <div id="sceneBtns" class="btn-row wrap"></div>
 
-        <details id="lightingLibrary">
-          <summary data-i18n="lighting_library">Groups and favorite scenes</summary>
-          <div id="lightingEntries"></div>
-          <form id="lightingLibraryForm">
-            <label><span data-i18n="routine_name">Name</span> <input id="lightingName" maxlength="64" required /></label>
-            <button class="pill" type="submit" value="group" data-i18n="save_group">Save group</button>
-            <button class="pill" type="submit" value="scene" data-i18n="save_scene">Save current scene</button>
-            <p class="hint" data-i18n="library_hint">Saves the selected bulbs, or all when none are selected.</p>
-          </form>
-        </details>
+            <details id="lightingLibrary">
+              <summary data-i18n="lighting_library">Groups and favorite scenes</summary>
+              <div id="lightingEntries"></div>
+              <form id="lightingLibraryForm">
+                <label><span data-i18n="routine_name">Name</span> <input id="lightingName" maxlength="64" required /></label>
+                <button class="pill" type="submit" value="group" data-i18n="save_group">Save group</button>
+                <button class="pill" type="submit" value="scene" data-i18n="save_scene">Save current scene</button>
+                <p class="hint" data-i18n="library_hint">Saves the selected bulbs, or all when none are selected.</p>
+              </form>
+            </details>
+          </div>
+          <div class="lighting-controls">
+            <div class="subhead" data-i18n="brightness">Brightness</div>
+            <div class="slider-row">
+              <button class="round-btn" data-light="brightness_down" data-i18n-label="key_bright_down" aria-label="Brightness down"><i data-icon="minus"></i></button>
+              <input type="range" id="brightness" min="1" max="100" value="100" data-i18n-label="brightness" aria-label="Brightness" />
+              <button class="round-btn" data-light="brightness_up" data-i18n-label="key_bright_up" aria-label="Brightness up"><i data-icon="plus"></i></button>
+            </div>
 
-        <div class="subhead" data-i18n="brightness">Brightness</div>
-        <div class="slider-row">
-          <button class="round-btn" data-light="brightness_down" data-i18n-label="key_bright_down" aria-label="Brightness down"><i data-icon="minus"></i></button>
-          <input type="range" id="brightness" min="1" max="100" value="100" data-i18n-label="brightness" aria-label="Brightness" />
-          <button class="round-btn" data-light="brightness_up" data-i18n-label="key_bright_up" aria-label="Brightness up"><i data-icon="plus"></i></button>
-        </div>
+            <div class="subhead" data-i18n="color">Color</div>
+            <div class="btn-row wrap">
+              <label class="color-pick">
+                <input type="color" id="colorPicker" value="#4cc2ff" data-i18n-label="pick" aria-label="Pick a color" />
+                <i data-icon="palette"></i><span data-i18n="pick">Pick</span>
+              </label>
+              <div id="colorChips" class="chips"></div>
+            </div>
 
-        <div class="subhead" data-i18n="color">Color</div>
-        <div class="btn-row wrap">
-          <label class="color-pick">
-            <input type="color" id="colorPicker" value="#4cc2ff" data-i18n-label="pick" aria-label="Pick a color" />
-            <i data-icon="palette"></i><span data-i18n="pick">Pick</span>
-          </label>
-          <div id="colorChips" class="chips"></div>
-        </div>
+            <div class="subhead" data-i18n="white_temp">White temperature</div>
+            <div class="slider-row warm-cool">
+              <span data-i18n="warm">Warm</span>
+              <input type="range" id="colorTemp" min="1700" max="6500" step="100" value="4000" data-i18n-label="white_temp" aria-label="White temperature" />
+              <span data-i18n="cool">Cool</span>
+            </div>
 
-        <div class="subhead" data-i18n="white_temp">White temperature</div>
-        <div class="slider-row warm-cool">
-          <span data-i18n="warm">Warm</span>
-          <input type="range" id="colorTemp" min="1700" max="6500" step="100" value="4000" data-i18n-label="white_temp" aria-label="White temperature" />
-          <span data-i18n="cool">Cool</span>
-        </div>
-
-        <div class="subhead" data-i18n="party_fx">Party &amp; effects</div>
-        <div class="btn-row wrap">
-          <button class="pill" data-light="party_toggle"><i data-icon="party"></i> <span data-i18n="party">Party</span></button>
-          <button class="pill" data-light="cycle_prev"><i data-icon="chevron-left"></i> <span data-i18n="prev">Prev</span></button>
-          <button class="pill" data-light="cycle_start"><i data-icon="palette"></i> <span data-i18n="cycle">Cycle</span></button>
-          <button class="pill" data-light="cycle_next"><span data-i18n="next">Next</span> <i data-icon="chevron-right"></i></button>
-          <button class="pill" data-light="random_color"><i data-icon="shuffle"></i> <span data-i18n="random">Random</span></button>
-          <button class="pill" data-light="random_each"><i data-icon="shuffle"></i> <span data-i18n="each">Each</span></button>
-        </div>
-        <div id="patternWrap" class="hidden">
-          <div class="subhead" data-i18n="pattern">Dance pattern</div>
-          <div id="patternRow" class="btn-row wrap"></div>
-        </div>
-        <div class="btn-row wrap">
-          <button class="pill" data-light="full_bright"><i data-icon="sun"></i> <span data-i18n="full">Full</span></button>
-          <button class="pill danger" data-light="all_off"><i data-icon="power"></i> <span data-i18n="all_off">All off</span></button>
-          <button class="pill" id="undoBtn" data-light="undo"><i data-icon="undo"></i> <span data-i18n="undo">Undo</span><span id="undoCount" class="count-badge hidden"></span></button>
+            <div class="subhead" data-i18n="party_fx">Party &amp; effects</div>
+            <div class="btn-row wrap">
+              <button class="pill" data-light="party_toggle"><i data-icon="party"></i> <span data-i18n="party">Party</span></button>
+              <button class="pill" data-light="cycle_prev"><i data-icon="chevron-left"></i> <span data-i18n="prev">Prev</span></button>
+              <button class="pill" data-light="cycle_start"><i data-icon="palette"></i> <span data-i18n="cycle">Cycle</span></button>
+              <button class="pill" data-light="cycle_next"><span data-i18n="next">Next</span> <i data-icon="chevron-right"></i></button>
+              <button class="pill" data-light="random_color"><i data-icon="shuffle"></i> <span data-i18n="random">Random</span></button>
+              <button class="pill" data-light="random_each"><i data-icon="shuffle"></i> <span data-i18n="each">Each</span></button>
+            </div>
+            <div id="patternWrap" class="hidden">
+              <div class="subhead" data-i18n="pattern">Dance pattern</div>
+              <div id="patternRow" class="btn-row wrap"></div>
+            </div>
+            <div class="btn-row wrap lighting-actions">
+              <button class="pill" data-light="full_bright"><i data-icon="sun"></i> <span data-i18n="full">Full</span></button>
+              <button class="pill danger" data-light="all_off"><i data-icon="power"></i> <span data-i18n="all_off">All off</span></button>
+              <button class="pill" id="undoBtn" data-light="undo"><i data-icon="undo"></i> <span data-i18n="undo">Undo</span><span id="undoCount" class="count-badge hidden"></span></button>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- Vacuum -->
-      <section class="card" id="vacuumCard">
-        <div class="card-head"><h2><i data-icon="vacuum"></i> <span data-i18n="vacuum">Vacuum</span></h2></div>
+      <section class="card tab-hidden" id="vacuumCard">
+        <div class="card-head">
+          <h2><i data-icon="vacuum"></i> <span data-i18n="vacuum">Vacuum</span></h2>
+          <button type="button" class="device-jump" aria-controls="airCard">
+            <span data-i18n="air_purifier">Air purifier</span><i data-icon="chevron-down"></i>
+          </button>
+        </div>
         <div id="vacuumReadout" class="readout">—</div>
 
-        <div class="btn-row wrap">
-          <button class="pill" data-vac="sweep"><i data-icon="brush"></i> <span data-i18n="sweep">Sweep</span></button>
-          <button class="pill" data-vac="mop"><i data-icon="droplet"></i> <span data-i18n="mop">Mop</span></button>
-          <button class="pill" data-vac="sweep_mop"><i data-icon="sparkles"></i> <span data-i18n="both">Both</span></button>
+        <div id="roomsWrap" role="group" aria-labelledby="cleaningTarget">
+          <div class="subhead" id="cleaningTarget" data-i18n="cleaning_target">Clean where?</div>
+          <div class="vacuum-targets">
+            <button type="button" class="pill" id="allRoomsBtn" aria-pressed="true">
+              <i data-icon="home"></i><span data-i18n="whole_home">Whole home</span>
+            </button>
+            <div id="roomChips"></div>
+          </div>
+          <p id="vacRoomStatus" class="hint" role="status"></p>
+        </div>
+
+        <div class="vacuum-actions">
+          <button class="pill whole-home" disabled data-vac="sweep"><i data-icon="brush"></i> <span data-i18n="sweep">Sweep</span></button>
+          <button class="pill whole-home" disabled data-vac="mop"><i data-icon="droplet"></i> <span data-i18n="mop">Mop</span></button>
+          <button class="pill whole-home" disabled data-vac="sweep_mop"><i data-icon="sparkles"></i> <span data-i18n="both">Both</span></button>
+          <button class="pill" id="cleanRoomsBtn" hidden disabled>
+            <i data-icon="brush"></i><span data-i18n="clean_rooms">Sweep selected rooms</span><bdi id="roomCount"></bdi>
+          </button>
           <button class="pill" data-vac="pause"><i data-icon="pause"></i> <span data-i18n="pause">Pause</span></button>
           <button class="pill danger hold-btn" id="vacStopBtn"><i data-icon="square"></i> <span data-i18n="stop">Stop</span></button>
           <button class="pill" data-vac="dock"><i data-icon="home"></i> <span data-i18n="dock">Dock</span></button>
           <button class="pill" data-vac="find_me"><i data-icon="bell"></i> <span data-i18n="find">Find</span></button>
-        </div>
-
-        <div id="roomsWrap" class="hidden">
-          <div class="subhead" data-i18n="rooms">Rooms</div>
-          <div id="roomChips" class="btn-row wrap"></div>
-          <div class="btn-row wrap">
-            <button class="pill" id="cleanRoomsBtn"><i data-icon="brush"></i> <span data-i18n="clean_rooms">Clean selected rooms</span></button>
-          </div>
         </div>
 
         <div class="control-row">
@@ -277,7 +350,10 @@
           </label>
         </div>
 
-        <div class="subhead" data-i18n="volume">Volume</div>
+        <div class="vac-volume">
+          <label class="subhead" for="vacVolume" data-i18n="volume">Volume</label>
+          <output id="vacVolumeValue" for="vacVolume">—</output>
+        </div>
         <input type="range" id="vacVolume" min="0" max="10" step="1" value="5" data-i18n-label="volume" aria-label="Vacuum volume" />
 
         <div class="subhead" data-i18n="drive">Manual drive</div>
@@ -302,9 +378,41 @@
       </section>
 
       <!-- Air purifier -->
-      <section class="card" id="airCard">
-        <div class="card-head"><h2><i data-icon="wind"></i> <span data-i18n="air_purifier">Air purifier</span></h2></div>
+      <section class="card tab-hidden" id="airCard">
+        <div class="card-head">
+          <h2><i data-icon="wind"></i> <span data-i18n="air_purifier">Air purifier</span></h2>
+          <button type="button" class="device-jump" aria-controls="vacuumCard">
+            <span data-i18n="vacuum">Vacuum</span><i data-icon="chevron-up"></i>
+          </button>
+        </div>
         <div id="airReadout" class="readout">—</div>
+
+        <div id="airPower" class="air-options" role="group" data-i18n-label="m_power">
+          <button class="pill" disabled data-air-power="on"><i data-icon="power"></i> <span data-i18n="on">On</span></button>
+          <button class="pill" disabled data-air-power="off"><i data-icon="power-off"></i> <span data-i18n="off">Off</span></button>
+        </div>
+        <div class="air-setting">
+          <div class="subhead" id="airModeLabel" data-i18n="mode">Mode</div>
+          <div id="airModes" class="air-options" role="group" aria-labelledby="airModeLabel"></div>
+        </div>
+        <div class="air-setting">
+          <div class="subhead" id="airScreenLabel" data-i18n="screen">Display</div>
+          <div id="airScreen" class="air-options" role="group" aria-labelledby="airScreenLabel"></div>
+        </div>
+        <div class="air-setting">
+          <div class="subhead" id="airFanLabel" data-i18n="fan">Fan level</div>
+          <div id="airFan" class="air-options" role="group" aria-labelledby="airFanLabel"></div>
+        </div>
+        <div id="airSpeed">
+          <label class="subhead" for="airFavSpeed" data-i18n="fav_speed">Favorite speed (RPM)</label>
+          <output id="airSpeedValue" for="airFavSpeed">—</output>
+          <input type="range" id="airFavSpeed" disabled />
+        </div>
+        <div class="air-options toggles">
+          <button class="pill toggle" disabled data-air-toggle="anion"><i data-icon="sparkles"></i> <span data-i18n="ionizer">Ionizer</span></button>
+          <button class="pill toggle" disabled data-air-toggle="child_lock"><i data-icon="lock"></i> <span data-i18n="child_lock">Child lock</span></button>
+          <button class="pill toggle" disabled data-air-toggle="buzzer"><i data-icon="volume"></i> <span data-i18n="buzzer">Buzzer</span></button>
+        </div>
 
         <details id="purifierDetails" class="maint">
           <summary data-xiaomi="airMaintenance">Purifier filter and motor readings</summary>
@@ -312,48 +420,52 @@
           <dl class="xiaomi-fields"></dl>
         </details>
 
-        <details id="airHistory">
+        <details id="airHistory" class="maint">
           <summary data-i18n="air_history">Air quality over 24 hours</summary>
           <table><thead><tr><th data-i18n="hour">Hour</th><th>PM2.5 (µg/m³)</th><th>°C</th><th>% RH</th></tr></thead>
             <tbody id="airHours"></tbody></table>
           <p id="airHistoryStatus" role="status"></p>
         </details>
-        <div class="btn-row wrap">
-          <button class="pill" data-air-power="on"><i data-icon="power"></i> <span data-i18n="on">On</span></button>
-          <button class="pill danger" data-air-power="off"><i data-icon="power-off"></i> <span data-i18n="off">Off</span></button>
-        </div>
-
-        <div class="subhead" data-i18n="mode">Mode</div>
-        <div id="airModes" class="btn-row wrap"></div>
-
-        <div class="subhead" data-i18n="fan">Fan level</div>
-        <div id="airFan" class="btn-row wrap"></div>
-
-        <div class="subhead" data-i18n="fav_speed">Favorite speed (RPM)</div>
-        <input type="range" id="airFavSpeed" min="200" max="2300" step="50" value="800" data-i18n-label="fav_speed" aria-label="Favorite speed" />
-
-        <div class="control-row">
-          <label><span data-i18n="screen">Screen</span>
-            <select id="airScreen"></select>
-          </label>
-        </div>
-        <div class="btn-row wrap toggles">
-          <button class="pill toggle" data-air-toggle="anion"><i data-icon="sparkles"></i> <span data-i18n="ionizer">Ionizer</span></button>
-          <button class="pill toggle" data-air-toggle="child_lock"><i data-icon="lock"></i> <span data-i18n="child_lock">Child lock</span></button>
-          <button class="pill toggle" data-air-toggle="buzzer"><i data-icon="volume"></i> <span data-i18n="buzzer">Buzzer</span></button>
-        </div>
       </section>
 
       <!-- Camera -->
-      <section class="card" id="cameraCard">
-        <div class="card-head"><h2><i data-icon="camera"></i> <span data-i18n="camera">Camera</span></h2></div>
-        <div class="btn-row wrap">
-          <button class="pill" id="captureBtn"><i data-icon="camera"></i> <span data-i18n="capture">Capture</span></button>
-          <button class="pill" id="captureFlashBtn"><i data-icon="zap"></i> <span data-i18n="capture_flash">Capture + flash</span></button>
+      <section class="card tab-hidden" id="cameraCard">
+        <div class="card-head">
+          <h2><i data-icon="camera"></i> <span data-i18n="camera">Camera</span></h2>
+          <span class="camera-count"><i data-icon="photos"></i><span id="cameraCount" hidden></span></span>
         </div>
-        <div id="cameraTools"></div>
-        <div id="momentLatest" class="moment-latest"></div>
-        <div id="momentGallery" class="gallery"></div>
+        <div class="camera-layout">
+          <div class="camera-media">
+            <div id="cameraSaved">
+              <div class="camera-meta">
+                <strong data-i18n="last_capture">Last capture</strong>
+                <time id="cameraLastTime" hidden></time>
+              </div>
+              <div id="momentLatest" class="moment-latest"></div>
+              <div id="cameraEmpty" hidden><i data-icon="photos"></i><span data-i18n="no_capture">No captures yet</span></div>
+            </div>
+            <div id="cameraPreview" hidden>
+              <div class="camera-meta">
+                <strong data-i18n="preview_unsaved">Preview · Not saved</strong>
+                <button id="cameraClosePreview" class="pill" data-i18n-label="preview_close"><i data-icon="close"></i></button>
+              </div>
+              <div id="cameraFrame"></div>
+            </div>
+          </div>
+          <div class="camera-controls">
+            <div id="cameraActions">
+              <button class="pill" id="cameraPreviewBtn" disabled><i data-icon="eye"></i> <span data-i18n="preview">Preview</span></button>
+              <button class="pill" id="captureBtn" disabled><i data-icon="camera"></i> <span data-i18n="capture">Capture</span></button>
+              <button class="pill" id="captureFlashBtn" disabled><i data-icon="zap"></i> <span data-i18n="capture_flash">Flash shot</span></button>
+            </div>
+            <p id="cameraActionStatus" role="status"></p>
+            <div id="cameraTools"></div>
+            <div id="cameraHistory" hidden>
+              <h3 class="subhead" data-i18n="earlier_moments">Earlier moments</h3>
+              <div id="momentGallery" class="gallery"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Assistant (optional) -->
@@ -368,33 +480,6 @@
       </section>
     </div>
   </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-tab active" data-tab="home" aria-label="Home">
-      <span class="nav-icon"><i data-icon="home"></i></span>
-      <span class="nav-text" data-i18n="home">Home</span>
-    </button>
-    <button class="nav-tab" data-tab="lights" aria-label="Lights">
-      <span class="nav-icon"><i data-icon="bulb"></i></span>
-      <span class="nav-text" data-i18n="lights">Lights</span>
-    </button>
-    <button class="nav-tab" data-tab="appliances" aria-label="Devices">
-      <span class="nav-icon"><i data-icon="sliders"></i></span>
-      <span class="nav-text" data-i18n="devices">Devices</span>
-    </button>
-    <button class="nav-tab" data-tab="camera" aria-label="Camera">
-      <span class="nav-icon"><i data-icon="camera"></i></span>
-      <span class="nav-text" data-i18n="camera">Camera</span>
-    </button>
-    <button class="nav-tab" data-tab="rooms" aria-label="Rooms">
-      <span class="nav-icon"><i data-icon="home"></i></span>
-      <span class="nav-text" data-i18n="rooms">Rooms</span>
-    </button>
-    <button class="nav-tab hidden" data-tab="chat" aria-label="Assistant">
-      <span class="nav-icon"><i data-icon="chat"></i></span>
-      <span class="nav-text" data-i18n="khatoon">Khatoon</span>
-    </button>
-  </nav>
 
   <div id="toast">
     <div id="toastStatus" class="toast" role="status" aria-live="polite"></div>

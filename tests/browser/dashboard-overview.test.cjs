@@ -13,7 +13,11 @@ function load(t, lang = "en", browserStorage = {}) {
   const dom = new JSDOM(html, { url: "http://localhost/", runScripts: "outside-only" });
   t.after(() => dom.window.close());
   const { window } = dom;
-  window.scrollTo = () => {};
+  const scrolls = [];
+  window.scrollTo = options => scrolls.push([window, { ...options }]);
+  window.HTMLElement.prototype.scrollIntoView = function (options) {
+    scrolls.push([this, { ...options }]);
+  };
   window.localStorage.setItem("coukab-lang", lang);
   for (const [key, value] of Object.entries(browserStorage)) {
     window.localStorage.setItem(key, JSON.stringify(value));
@@ -42,7 +46,7 @@ function load(t, lang = "en", browserStorage = {}) {
     window.addNotice = toast;
     window.drawStatus = () => {};
   `);
-  return { window, doc: window.document, calls };
+  return { window, doc: window.document, calls, scrolls };
 }
 
 const settled = () => new Promise(resolve => setImmediate(resolve));
@@ -57,7 +61,7 @@ const snapshot = () => ({
 
 test("overview pause and advanced settings retain the home context in English and Farsi", async t => {
   for (const lang of ["en", "fa"]) {
-    const { window, doc, calls } = load(t, lang);
+    const { window, doc, calls, scrolls } = load(t, lang);
     const $ = selector => doc.querySelector(selector);
     window.receiveStatus(snapshot());
     assert.equal(doc.documentElement.dir, lang === "fa" ? "rtl" : "ltr");
@@ -69,16 +73,87 @@ test("overview pause and advanced settings retain the home context in English an
     $("#overviewPause").focus();
     doc.activeElement.click();
     assert.deepEqual(calls.at(-1), ["/api/vacuum/action", { action: "pause" }]);
-    const advanced = $("#statVacuum [data-i18n='advanced_settings']");
+    const advanced = $("#overviewAdvanced");
     advanced.focus();
+    Object.defineProperty(window, "scrollY", { value: 120 });
     doc.activeElement.click();
     assert.equal(doc.activeElement, $("#s20Details summary"));
+    assert.deepEqual(scrolls.at(-1), [doc.activeElement, { block: "start" }]);
     assert.equal($("#s20Details").open, true);
     assert.equal($("#cleaningAirCard").classList.contains("tab-hidden"), true);
     $("[data-tab='home']").click();
     assert.equal(doc.activeElement, advanced);
+    assert.deepEqual(scrolls.slice(-2), [
+      [window, { top: 120, behavior: "instant" }],
+      [advanced, { block: "nearest" }],
+    ]);
     await settled();
   }
+});
+
+test("compact readings and quick controls retain localized names and clear stale values", async t => {
+  for (const lang of ["en", "fa"]) {
+    const { window, doc } = load(t, lang);
+    const $ = selector => doc.querySelector(selector);
+    const state = snapshot();
+    state.purifier = { available: true, power: "ON", pm25: 6, temperature: 21, humidity: 40 };
+    window.receiveStatus(state);
+    await settled();
+
+    const power = $("#overviewAirPower");
+    assert.match(power.getAttribute("aria-label"), lang === "en" ? /Turn off.*Air purifier/ : /خاموش کردن.*تصفیه/);
+    assert.match($("#overviewAdvanced").getAttribute("aria-label"), lang === "en" ? /Advanced settings.*Vacuum/ : /تنظیمات پیشرفته.*جارو/);
+    assert.match($("#airStatus .sr-only").textContent, lang === "en" ? /Temp/ : /دما/);
+    assert.match($("#vacuumReadout .sr-only").textContent, lang === "en" ? /Battery/ : /باتری/);
+    assert.match($("#captureCount").title, lang === "en" ? /1 moment/ : /۱ عکس/);
+    assert.ok($("#overviewScene").getAttribute("aria-label").includes($("#overviewScene span").textContent));
+
+    window.receiveStatus({...state, moments: {}, purifier: {available: true, power: "OFF"}});
+    assert.equal($("#captureCount").hidden, true);
+    assert.equal($("#captureCount").textContent, "");
+    assert.equal($("#captureCount").title, "");
+    assert.equal($("#airStatus .stat-reading"), null);
+    assert.match(power.getAttribute("aria-label"), lang === "en" ? /Turn on/ : /روشن کردن/);
+
+    window.receiveStatus({...state, purifier: {available: true, power: null, fault: "No Filter"}});
+    assert.ok(power.hidden);
+    assert.match($("#attentionList").textContent, lang === "en" ? /No Filter/ : /فیلتر نصب نیست/);
+    assert.match($("#airReadout").textContent, lang === "en" ? /No Filter/ : /فیلتر نصب نیست/);
+    window.receiveStatus({...state, purifier: {available: true, power: "ON", fault: "None"}});
+    assert.equal($("#airReadout .air-fault"), null);
+    assert.doesNotMatch($("#attentionList").textContent, /No Filter|فیلتر نصب نیست|None/);
+  }
+});
+
+test("navigation moves focus from the bottom bar into the active view", t => {
+  const { window, doc, scrolls } = load(t);
+  const $ = selector => doc.querySelector(selector);
+  assert.equal(doc.activeElement, doc.body);
+  assert.equal(scrolls.length, 0);
+
+  const lights = $("[data-tab='lights']");
+  lights.focus();
+  lights.click();
+  assert.equal(doc.activeElement, $("#lightsCard h2"));
+  assert.equal(lights.getAttribute("aria-current"), "page");
+
+  const home = $("[data-tab='home']");
+  home.focus();
+  home.click();
+  assert.equal(doc.activeElement, $(".dashboard"));
+  assert.equal(lights.hasAttribute("aria-current"), false);
+
+  window.receiveStatus(snapshot());
+  const air = $("[data-overview-device='air']");
+  air.click();
+  assert.equal(doc.activeElement, $("#airCard h2"));
+  assert.deepEqual(scrolls.at(-1), [doc.activeElement, { block: "start" }]);
+  home.click();
+  assert.equal(doc.activeElement, air);
+
+  lights.click();
+  home.click();
+  assert.equal(doc.activeElement, $("#attentionTitle"));
 });
 
 test("actionable notices retain focus and status feedback coalesces during rapid actions", async t => {
@@ -165,5 +240,6 @@ test("keyboard help is built from live bindings and preferences persist", async 
     altKey: true, shiftKey: true, code: "KeyR", key: "R", bubbles: true,
   }));
   assert.equal(doc.querySelector("[data-tab='rooms']").getAttribute("aria-current"), "page");
+  assert.equal(doc.activeElement, doc.querySelector("#roomCard h2"));
   await settled();
 });

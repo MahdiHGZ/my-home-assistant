@@ -19,11 +19,19 @@ let chatMessagesSent = 0;
 // --- icons (Lucide-style, inlined so the page works fully offline) ----------
 
 const ICONS = {
+  photos: '<rect x="6" y="3" width="15" height="15" rx="2"/><path d="m6 14 5-5 4 4 2-2 4 4M3 7v12a2 2 0 0 0 2 2h12"/><circle cx="16" cy="7" r="1"/>',
+  schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>',
+  history: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>',
+  keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/>',
+  rooms: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M11 3v18M11 12h10"/>',
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   vacuum: '<circle cx="12" cy="12" r="9"/><path d="M4 13h16"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/>',
   wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -34,6 +42,10 @@ const ICONS = {
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   palette: '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.6h2C19.5 16.4 22 14 22 11 22 6 17.5 2 12 2Z"/>',
   droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  battery: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4m4-4v4m4-4v4"/>',
+  thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 10v7"/>',
+  area: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 16l8-8m-4 0h4v4"/>',
+  'triangle-alert': '<path d="M10.3 4.8 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
   party: '<path d="M5.8 11.3 2 22l10.7-3.8"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.2.7a2.9 2.9 0 0 0-2 3.1c.1.9-.6 1.6-1.5 1.6h-.3c-.9 0-1.6.6-1.8 1.5L14 10"/><path d="m11 13c1.9 1.9 2.8 4.2 2 5-.8.8-3.1-.1-5-2-1.9-1.9-2.8-4.2-2-5 .8-.8 3.1.1 5 2Z"/>',
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
@@ -48,6 +60,11 @@ const ICONS = {
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   brush: '<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
   sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>',
+  'screen-off': '<path d="m2 2 20 20M7 4h12a2 2 0 0 1 2 2v10M3 6v9a2 2 0 0 0 2 2h12M12 17v3m-4 0h8"/>',
+  'sun-low': '<circle cx="12" cy="12" r="4"/><path d="M12 3v1m0 16v1M3 12h1m16 0h1"/>',
+  'level-low': '<path d="M5 19v-4"/><path opacity=".4" d="M12 19V10m7 9V5"/>',
+  'level-medium': '<path d="M5 19v-4m7 4V10"/><path opacity=".4" d="M19 19V5"/>',
+  'level-high': '<path d="M5 19v-4m7 4V10m7 9V5"/>',
   fan: '<path d="M10.8 16.4a6 6 0 0 1-8.6-7l5.4 1.4a6 6 0 0 1 7-8.6L13.2 7.6a6 6 0 0 1 8.6 7l-5.4-1.4a6 6 0 0 1-7 8.6Z"/><circle cx="12" cy="12" r="1.2"/>',
   sliders: '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
   lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -76,12 +93,13 @@ const SCENE_ICONS = {
   sleep: "moon", romantic: "heart", movie: "film",
 };
 const AIR_MODE_ICONS = { auto: "fan", sleep: "moon", favorite: "heart", manual: "sliders" };
+const AIR_SCREEN_ICONS = { off: "screen-off", bright: "sun-low", brightest: "sun" };
 
 // --- i18n (English / Farsi) --------------------------------------------------
 
 const I18N = {
   en: {
-    routines: "Routines", edit_routine: "Create or edit a routine", routine_name: "Name", daily_at: "Daily time (optional, server time)",
+    routines: "Routines", edit_routine: "Create or edit", routine_name: "Name", daily_at: "Daily time (optional, server time)",
     add_step: "Add step", save: "Save", recent_runs: "Recent runs", air_history: "Air quality over 24 hours", hour: "Hour",
     empty_samples: "No readings yet", no_runs: "No runs yet", run: "Run", edit: "Edit", remove: "Remove", failed: "Failed", pending: "Pending",
     home: "Home", devices: "Devices",
@@ -94,23 +112,28 @@ const I18N = {
     party_fx: "Party & effects", party: "Party", prev: "Prev", cycle: "Cycle", next: "Next",
     random: "Random", each: "Each", full: "Full", all_off: "All off", undo: "Undo",
     pattern: "Dance pattern",
-    rooms: "Rooms", clean_rooms: "Clean selected rooms", pick_rooms: "Select at least one room",
+    rooms: "Rooms", cleaning_target: "Clean where?", whole_home: "Whole home", clean_rooms: "Sweep selected rooms",
+    rooms_changed: "Room list changed. Choose your target again.", rooms_offline: "Rooms unavailable. Refresh to retry.",
+    no_rooms: "No rooms on this map", confirm_stop: "Stop the vacuum?", cleaning_time: "Cleaning time", minutes: "min",
     sweep: "Sweep", mop: "Mop", both: "Both", pause: "Pause", stop: "Stop",
     dock: "Dock", find: "Find", suction: "Suction", water: "Water",
     volume: "Volume", drive: "Manual drive", maintenance: "Maintenance",
-    mode: "Mode", fan: "Fan level", fav_speed: "Favorite speed (RPM)", screen: "Screen",
+    mode: "Mode", fan: "Fan level", fav_speed: "Favorite speed (RPM)", screen: "Display",
     ionizer: "Ionizer", child_lock: "Child lock", buzzer: "Buzzer",
-    capture: "Capture", capture_flash: "Capture + flash", capturing: "capturing…",
+    preview: "Preview", preview_close: "Close preview", preview_unsaved: "Preview · Not saved",
+    earlier_moments: "Earlier moments", confirm_delete: "Delete this saved photo?",
+    capture: "Capture", capture_flash: "Flash shot", capturing: "capturing…",
     chat_hint: "Give one command — she acts and replies. Each command is independent (no memory of past messages).",
     chat_placeholder: "e.g. Set the lights warm and start the vacuum", send: "Send",
     thinking: "thinking…", model_loading: "(loading the model — the first reply is slow)",
     captured: "Captured", done: "Done", hold_stop: "Hold to stop",
     download: "Download", delete: "Delete", deleted: "Deleted", hold_delete: "Hold to delete",
+    latest_moment_alt: "Latest camera capture", moment_alt: "Camera capture",
     delete_pass_prompt: "Delete password:",
     undone: "Undone", undo_q: "Undo latest change", off_done: "All lights off",
     m_battery: "Battery", m_status: "Status", m_suction: "Suction", m_area: "Area",
-    m_fault: "Fault", m_power: "Power", m_pm25: "PM2.5", m_temp: "Temp",
-    m_humidity: "Humidity", m_mode: "Mode", m_fan: "Fan", m_filter: "Filter",
+    m_fault: "Fault", m_power: "Power", m_pm25: "PM2.5", m_temp: "Temperature",
+    m_humidity: "Humidity", m_mode: "Mode", m_fan: "Fan", m_filter: "Filter", m_days: "d",
     m_main_brush: "Main brush", m_side_brush: "Side brush", m_hypa: "HEPA",
     m_mop_cloth: "Mop", m_hours: "h used",
     unavailable: "Unavailable", moments_one: "moment", moments_many: "moments",
@@ -120,7 +143,7 @@ const I18N = {
     panel_send_alert: "Alert", panel_alert_sent: "Sent to the panel",
   },
   fa: {
-    routines: "روال‌ها", edit_routine: "ساخت یا ویرایش روال", routine_name: "نام", daily_at: "زمان روزانه (اختیاری، ساعت سرور)",
+    routines: "روال‌ها", edit_routine: "ساخت یا ویرایش", routine_name: "نام", daily_at: "زمان روزانه (اختیاری، ساعت سرور)",
     add_step: "افزودن گام", save: "ذخیره", recent_runs: "اجراهای اخیر", air_history: "کیفیت هوا در ۲۴ ساعت", hour: "ساعت",
     empty_samples: "هنوز داده‌ای نیست", no_runs: "هنوز اجرایی نیست", run: "اجرا", edit: "ویرایش", remove: "حذف", failed: "ناموفق", pending: "در انتظار",
     home: "خانه", devices: "دستگاه‌ها",
@@ -133,23 +156,28 @@ const I18N = {
     party_fx: "پارتی و افکت‌ها", party: "پارتی", prev: "قبلی", cycle: "چرخه", next: "بعدی",
     random: "تصادفی", each: "هرکدام", full: "کامل", all_off: "همه خاموش", undo: "واگرد",
     pattern: "الگوی رقص نور",
-    rooms: "اتاق‌ها", clean_rooms: "نظافت اتاق‌های انتخابی", pick_rooms: "حداقل یک اتاق انتخاب کنید",
+    rooms: "اتاق‌ها", cleaning_target: "محل نظافت", whole_home: "کل خانه", clean_rooms: "جاروی اتاق‌های انتخابی",
+    rooms_changed: "فهرست اتاق‌ها تغییر کرد. دوباره انتخاب کنید.", rooms_offline: "اتاق‌ها در دسترس نیستند. دوباره بارگذاری کنید.",
+    no_rooms: "اتاقی در نقشه نیست", confirm_stop: "جاروبرقی متوقف شود؟", cleaning_time: "زمان نظافت", minutes: "دقیقه",
     sweep: "جارو", mop: "تی", both: "هردو", pause: "مکث", stop: "توقف",
     dock: "بازگشت", find: "پیداکن", suction: "مکش", water: "آب",
     volume: "صدا", drive: "هدایت دستی", maintenance: "قطعات مصرفی",
-    mode: "حالت", fan: "سرعت فن", fav_speed: "سرعت دلخواه (RPM)", screen: "صفحه",
+    mode: "حالت", fan: "سرعت فن", fav_speed: "سرعت دلخواه (RPM)", screen: "نمایشگر",
     ionizer: "یونیزر", child_lock: "قفل کودک", buzzer: "بوق",
+    preview: "پیش‌نمایش", preview_close: "بستن پیش‌نمایش", preview_unsaved: "پیش‌نمایش · ذخیره نشده",
+    earlier_moments: "عکس‌های قبلی", confirm_delete: "این عکس ذخیره‌شده حذف شود؟",
     capture: "عکس", capture_flash: "عکس با فلاش", capturing: "در حال گرفتن…",
     chat_hint: "یک دستور بدهید — عمل می‌کند و پاسخ می‌دهد. هر دستور مستقل است (حافظه‌ای از پیام‌های قبلی ندارد).",
     chat_placeholder: "مثلاً: چراغ‌ها را گرم کن و جارو را روشن کن", send: "ارسال",
     thinking: "در حال فکر…", model_loading: "(در حال بارگذاری مدل — پاسخ اول کند است)",
     captured: "ثبت شد", done: "انجام شد", hold_stop: "برای توقف نگه دارید",
     download: "دانلود", delete: "حذف", deleted: "حذف شد", hold_delete: "برای حذف نگه دارید",
+    latest_moment_alt: "آخرین عکس دوربین", moment_alt: "عکس دوربین",
     delete_pass_prompt: "رمز حذف:",
     undone: "واگرد شد", undo_q: "واگرد آخرین تغییر", off_done: "همه چراغ‌ها خاموش شد",
     m_battery: "باتری", m_status: "وضعیت", m_suction: "مکش", m_area: "مساحت",
     m_fault: "خطا", m_power: "برق", m_pm25: "PM2.5", m_temp: "دما",
-    m_humidity: "رطوبت", m_mode: "حالت", m_fan: "فن", m_filter: "فیلتر",
+    m_humidity: "رطوبت", m_mode: "حالت", m_fan: "فن", m_filter: "فیلتر", m_days: "روز",
     m_main_brush: "برس اصلی", m_side_brush: "برس کناری", m_hypa: "فیلتر HEPA",
     m_mop_cloth: "دستمال تی", m_hours: "ساعت کارکرد",
     unavailable: "در دسترس نیست", moments_one: "عکس", moments_many: "عکس",
@@ -167,6 +195,8 @@ const FA_NAMES = {
   "auto": "خودکار", "favorite": "دلخواه", "manual": "دستی",
   "low": "کم", "medium": "متوسط", "mid": "متوسط", "high": "زیاد",
   "silent": "بی‌صدا", "basic": "معمولی", "strong": "قوی", "full speed": "حداکثر",
+  "sensor pm error": "خطای حسگر ذرات", "temp error": "خطای حسگر دما",
+  "hum error": "خطای حسگر رطوبت", "no filter": "فیلتر نصب نیست",
   "off": "خاموش", "bright": "روشن", "brightest": "خیلی روشن",
   "snake wave": "موج مار", "pulse": "تپش", "row sweep": "جاروی ردیفی",
   "waterfall": "آبشار", "cross": "ضربدر", "random": "تصادفی",
@@ -191,7 +221,10 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
+  document.querySelectorAll("[data-i18n-alt]").forEach((el) => { el.alt = t(el.dataset.i18nAlt); });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   $("#langBtn").textContent = lang === "fa" ? "EN" : "FA";
+  $("#liveText").textContent = t($("#liveDot").classList.contains("err") ? "offline" : "live");
   if (caps) {
     buildDynamic();
     if (lastStatus) renderAll(lastStatus);
@@ -443,14 +476,15 @@ function buildSelect(el, options) {
   });
 }
 
-function buildToggleButtons(containerSel, options, dataKey, iconFn) {
+function buildAirOptions(containerSel, options, dataKey, icons) {
   const row = $(containerSel);
   row.innerHTML = "";
+  row.parentElement.hidden = !options.length;
   options.forEach((o) => {
     const btn = document.createElement("button");
     btn.className = "pill";
-    const ic = iconFn ? iconFn(o) : "";
-    btn.innerHTML = ic ? svgFor(ic) : "";
+    btn.disabled = true;
+    btn.innerHTML = svgFor(icons[o.name.toLowerCase()]);
     btn.append(element("span", "", trName(o.name)));
     btn.dataset[dataKey] = o.value;
     btn.dataset.name = o.name;
@@ -471,24 +505,66 @@ function buildPatternRow() {
   });
 }
 
-function buildRoomChips(rooms) {
-  const wrap = $("#roomsWrap");
+let roomNotice = "";
+let loadingRooms = false;
+let needsTarget = false;
+let startingVacuum = false;
+function renderVacuumTargets(available = lastStatus?.vacuum?.available) {
+  const targeted = selectedRooms.size > 0;
+  const blocked = !available || startingVacuum || needsTarget || loadingRooms;
+  const all = $("#allRoomsBtn");
+  all.setAttribute("aria-pressed", String(!targeted && !needsTarget));
+  all.disabled = startingVacuum || loadingRooms;
+  for (const btn of $("#roomChips").children) {
+    btn.setAttribute("aria-pressed", String(selectedRooms.has(btn.dataset.roomId)));
+    btn.disabled = startingVacuum || loadingRooms;
+  }
+  for (const btn of document.querySelectorAll(".vacuum-actions .whole-home")) {
+    btn.hidden = targeted;
+    btn.disabled = blocked || targeted;
+  }
+  const start = $("#cleanRoomsBtn");
+  start.hidden = !targeted;
+  start.disabled = blocked || !targeted;
+  $("#roomCount").textContent = targeted ? selectedRooms.size.toLocaleString(lang) : "";
+  const notice = $("#vacRoomStatus");
+  const text = loadingRooms ? t("loading") : roomNotice ? t(roomNotice) : "";
+  if (notice.textContent !== text) notice.textContent = text;
+}
+
+function buildRoomChips(rooms, failed = false) {
   const row = $("#roomChips");
-  row.innerHTML = "";
-  if (!rooms || !rooms.length) { wrap.classList.add("hidden"); return; }
-  rooms.forEach((r) => {
-    const btn = document.createElement("button");
-    btn.className = "pill toggle";
-    btn.append(element("span", "", r.name));
-    btn.dataset.roomId = r.id;
+  const names = new Map();
+  for (const room of rooms) {
+    const id = String(room.id ?? "").trim();
+    if (id && !id.includes(",")) names.set(id, room.name || id);
+  }
+  // A refreshed map may have reassigned or removed an ID.
+  for (const btn of row.children) {
+    if (selectedRooms.has(btn.dataset.roomId) && names.get(btn.dataset.roomId) !== btn.textContent) {
+      selectedRooms.clear();
+      needsTarget = true;
+      break;
+    }
+  }
+  roomNotice = failed ? "rooms_offline" : needsTarget ? "rooms_changed" : names.size ? "" : "no_rooms";
+  row.replaceChildren();
+  for (const [id, name] of names) {
+    const btn = element("button", "pill");
+    btn.type = "button";
+    btn.innerHTML = svgFor("rooms");
+    btn.append(element("bdi", "", name));
+    btn.dataset.roomId = id;
     btn.onclick = () => {
-      if (selectedRooms.has(r.id)) selectedRooms.delete(r.id);
-      else selectedRooms.add(r.id);
-      btn.classList.toggle("on", selectedRooms.has(r.id));
+      if (selectedRooms.has(id)) selectedRooms.delete(id);
+      else selectedRooms.add(id);
+      needsTarget = false;
+      roomNotice = "";
+      renderVacuumTargets();
     };
-    row.appendChild(btn);
-  });
-  wrap.classList.remove("hidden");
+    row.append(btn);
+  }
+  renderVacuumTargets();
 }
 
 function buildDynamic() {
@@ -496,25 +572,36 @@ function buildDynamic() {
   buildColorChips();
   buildSelect($("#vacSuction"), caps.suction_levels || []);
   buildSelect($("#vacWater"), caps.water_levels || []);
-  buildSelect($("#airScreen"), caps.screen_brightness || []);
-  buildToggleButtons("#airModes", caps.purifier_modes || [], "airMode",
-    (o) => AIR_MODE_ICONS[o.name.toLowerCase()] || "fan");
-  buildToggleButtons("#airFan", caps.fan_levels || [], "airFan", () => "fan");
+  buildAirOptions("#airModes", caps.purifier_modes || [], "airMode", AIR_MODE_ICONS);
+  buildAirOptions("#airScreen", caps.screen_brightness || [], "airScreen", AIR_SCREEN_ICONS);
+  buildAirOptions("#airFan", caps.fan_levels || [], "airFan",
+    { low: "level-low", medium: "level-medium", high: "level-high" });
+  $("#airSpeed").hidden = !caps.favorite_speed;
+  if (caps.favorite_speed) {
+    const { min, max, step } = caps.favorite_speed;
+    Object.assign($("#airFavSpeed"), { min, max, step });
+  }
   buildPatternRow();
   hydrateIcons();
 }
 
 // --- status rendering --------------------------------------------------------
 
-function setStat(id, line, off) {
+function setStat(id, line, off, readings = []) {
   const card = $(id);
   const el = card.querySelector(".stat-line");
-  if (el.textContent !== line && el.textContent !== "—") {
-    el.classList.remove("bump");
-    void el.offsetWidth;
-    el.classList.add("bump");
+  const text = line + readings.map(([, label, value]) => label + " " + value).join("");
+  if (el.textContent !== text) {
+    if (el.textContent !== "—") el.classList.add("bump");
+    el.replaceChildren(...(line ? [element("span", "", line)] : []));
+    for (const [icon, label, value] of readings) {
+      const item = element("span", "stat-reading");
+      item.title = label;
+      item.innerHTML = svgFor(icon);
+      item.append(element("span", "sr-only", label + " "), element("bdi", "", value));
+      el.append(item);
+    }
   }
-  el.textContent = line;
   card.classList.toggle("off", !!off);
 }
 
@@ -525,9 +612,13 @@ function element(tag, cls, text) {
   return el;
 }
 
-function metric(k, v) {
+function metric(k, v, { icon, hideLabel = Boolean(icon) } = {}) {
   const row = element("div", "metric");
-  row.append(element("span", "k", k), element("span", "v", v));
+  if (icon) {
+    row.title = `${k}: ${v}`;
+    row.insertAdjacentHTML("afterbegin", svgFor(icon));
+  }
+  row.append(element("span", hideLabel ? "k sr-only" : "k", k), element("bdi", "v", v));
   return row;
 }
 
@@ -556,7 +647,7 @@ function renderLights(l) {
   if (!l.available) { setStat("#statLights", t("offline"), true); return; }
   const bulbs = l.bulbs || [];
   const on = bulbs.filter((b) => b.current_power === "on").length;
-  setStat("#statLights", party ? t("party_label") : `${on} / ${bulbs.length}`, on === 0 && !party);
+  setStat("#statLights", party ? t("party_label") : `${on.toLocaleString(lang)} / ${bulbs.length.toLocaleString(lang)} ${t("on")}`, on === 0 && !party);
 
   const byName = {};
   bulbs.forEach((b) => { byName[b.name] = b; });
@@ -573,7 +664,20 @@ function renderLights(l) {
   });
 }
 
+function showVacVolume(value) {
+  const label = value == null ? "—" : value.toLocaleString(lang) + " / 10";
+  const output = $("#vacVolumeValue");
+  if (output.value !== label) output.value = label;
+}
+
 function renderVacuum(v) {
+  renderVacuumTargets(v.available);
+  const volume = $("#vacVolume");
+  if (!v.available || !volume.matches(":active")) {
+    if (v.available && v.volume != null) volume.value = v.volume;
+    showVacVolume(v.available ? v.volume : null);
+  }
+  for (const control of [volume, $("#vacSuction"), $("#vacWater")]) control.disabled = !v.available;
   const out = $("#vacuumReadout");
   if (!v.available) {
     out.className = "readout unavailable";
@@ -583,19 +687,59 @@ function renderVacuum(v) {
   }
   out.className = "readout";
   const parts = [];
-  if (v.battery != null) parts.push(metric(t("m_battery"), `${v.battery}%`));
+  if (v.battery != null) parts.push(metric(t("m_battery"), `${v.battery.toLocaleString(lang)}%`, { icon: "battery" }));
   if (v.status != null) parts.push(metric(t("m_status"), trName(v.status)));
-  if (v.suction_level != null) parts.push(metric(t("m_suction"), trName(v.suction_level)));
-  if (v.cleaning_area != null) parts.push(metric(t("m_area"), `${v.cleaning_area} m²`));
-  if (Number(v.fault) !== 0 && v.fault) parts.push(metric(t("m_fault"), typeof dashboardUI === "undefined" ? v.fault : dashboardUI.fault(v.fault)));
+  if (v.cleaning_time != null) parts.push(metric(t("cleaning_time"), `${v.cleaning_time.toLocaleString(lang)} ${t("minutes")}`, { icon: "history" }));
+  if (v.cleaning_area != null) parts.push(metric(t("m_area"), `${v.cleaning_area.toLocaleString(lang)} m²`, { icon: "area" }));
+  if (Number(v.fault) !== 0 && v.fault) {
+    const fault = typeof dashboardUI === "undefined" ? v.fault : dashboardUI.fault(v.fault);
+    parts.push(metric(t("m_fault"), fault, { icon: "triangle-alert", hideLabel: false }));
+  }
   out.replaceChildren(...parts);
-  setStat("#statVacuum", `${trName(v.status) || "—"} · ${v.battery ?? "?"}%`);
+  setStat("#statVacuum", trName(v.status) || "—", false,
+    v.battery == null ? [] : [["battery", t("m_battery"), `${v.battery.toLocaleString(lang)}%`]]);
   syncSelectByName($("#vacSuction"), v.suction_level);
   syncSelectByName($("#vacWater"), v.water_state);
-  if (v.volume != null && document.activeElement !== $("#vacVolume")) $("#vacVolume").value = v.volume;
+}
+
+function showAirSpeed() {
+  const speed = $("#airFavSpeed");
+  const value = speed.disabled ? "—" : speed.valueAsNumber.toLocaleString(lang);
+  if ($("#airSpeedValue").value !== value) $("#airSpeedValue").value = value;
+}
+
+function renderAirControls(a) {
+  function select(btn, pressed, enabled) {
+    btn.disabled = !enabled;
+    btn.classList.toggle("active", pressed);
+    btn.setAttribute("aria-pressed", String(pressed));
+  }
+  for (const [group, current] of [["#airPower", a.power], ["#airModes", a.mode],
+    ["#airScreen", a.screen_brightness], ["#airFan", a.fan_level]]) {
+    for (const btn of $(group).children) {
+      const name = btn.dataset.name || btn.dataset.airPower;
+      select(btn, !!a.available && name.toLowerCase() === String(current).toLowerCase(), a.available);
+    }
+  }
+  for (const btn of document.querySelectorAll("[data-air-toggle]")) {
+    const value = a.available && a[btn.dataset.airToggle];
+    select(btn, value === "ON", value === "ON" || value === "OFF");
+  }
+
+  const speed = $("#airFavSpeed");
+  speed.disabled = !a.available || !caps?.favorite_speed || a.favorite_speed == null;
+  if (!speed.disabled && !speed.matches(":active") && !speed.hasAttribute("aria-busy")) {
+    speed.value = a.favorite_speed;
+  }
+  showAirSpeed();
+}
+
+function hasAirFault(a) {
+  return Boolean(a.fault) && Number(a.fault) !== 0 && a.fault !== "None";
 }
 
 function renderAir(a) {
+  renderAirControls(a);
   const out = $("#airReadout");
   if (!a.available) {
     out.className = "readout unavailable";
@@ -605,27 +749,27 @@ function renderAir(a) {
   }
   out.className = "readout";
   const parts = [];
-  if (a.power != null) parts.push(metric(t("m_power"), a.power === "ON" ? t("on") : t("off")));
-  if (a.pm25 != null) parts.push(metric(t("m_pm25"), a.pm25));
-  if (a.temperature != null) parts.push(metric(t("m_temp"), `${a.temperature}°`));
-  if (a.humidity != null) parts.push(metric(t("m_humidity"), `${a.humidity}%`));
-  if (a.mode != null) parts.push(metric(t("m_mode"), trName(a.mode)));
-  if (a.fan_level != null) parts.push(metric(t("m_fan"), trName(a.fan_level)));
-  if (a.filter_left_days != null) parts.push(metric(t("m_filter"), `${a.filter_left_days}d`));
-  out.replaceChildren(...parts);
-  const isOn = a.power === "ON";
-  const reading = a.pm25 == null ? "" : ` · ${a.pm25.toLocaleString(lang)} PM2.5`;
-  setStat("#statAir", t(isOn ? "on" : "off") + reading, !isOn);
-
-  markActive("#airModes", a.mode);
-  markActive("#airFan", a.fan_level);
-  syncSelectByName($("#airScreen"), a.screen_brightness);
-  setToggle('[data-air-toggle="anion"]', a.anion === "ON");
-  setToggle('[data-air-toggle="child_lock"]', a.child_lock === "ON");
-  setToggle('[data-air-toggle="buzzer"]', a.buzzer === "ON");
-  if (a.favorite_speed != null && document.activeElement !== $("#airFavSpeed")) {
-    $("#airFavSpeed").value = a.favorite_speed;
+  if (a.pm25 != null) {
+    const pm = metric(t("m_pm25"), a.pm25.toLocaleString(lang));
+    pm.classList.add("air-pm");
+    pm.querySelector(".v").append(element("small", "", " µg/m³"));
+    parts.push(pm);
   }
+  if (a.temperature != null) parts.push(metric(t("m_temp"), `${a.temperature.toLocaleString(lang)} °C`, { icon: "thermometer" }));
+  if (a.humidity != null) parts.push(metric(t("m_humidity"), `${a.humidity.toLocaleString(lang)}%`, { icon: "droplet" }));
+  if (a.filter_left_days != null) parts.push(metric(t("m_filter"), `${a.filter_left_days.toLocaleString(lang)} ${t("m_days")}`));
+  if (hasAirFault(a)) {
+    const fault = metric(t("m_fault"), trName(a.fault), { icon: "triangle-alert", hideLabel: false });
+    fault.classList.add("air-fault");
+    parts.push(fault);
+  }
+  out.replaceChildren(...parts);
+  const power = a.power === "ON" ? t("on") : a.power === "OFF" ? t("off") : "—";
+  const reading = a.pm25 == null ? "" : ` · ${a.pm25.toLocaleString(lang)} PM2.5`;
+  const climate = [];
+  if (a.temperature != null) climate.push(["thermometer", t("m_temp"), `${a.temperature.toLocaleString(lang)}°`]);
+  if (a.humidity != null) climate.push(["droplet", t("m_humidity"), `${a.humidity.toLocaleString(lang)}%`]);
+  setStat("#statAir", power + reading, a.power === "OFF", climate);
 }
 
 // One image tile: clickable full-view + a download link and hold-to-delete.
@@ -645,7 +789,8 @@ function momentTile(src, { large = false } = {}) {
   link.rel = "noopener";
   const img = document.createElement("img");
   img.src = src + "?thumb=1";
-  img.alt = "moment";
+  img.dataset.i18nAlt = large ? "latest_moment_alt" : "moment_alt";
+  img.alt = t(img.dataset.i18nAlt);
   img.loading = "lazy";
   img.decoding = "async";
   link.append(img);
@@ -659,15 +804,29 @@ function momentTile(src, { large = false } = {}) {
   dl.setAttribute("download", "");
   dl.title = t("download");
   dl.setAttribute("aria-label", t("download"));
+  dl.dataset.i18nTitle = "download";
+  dl.dataset.i18nLabel = "download";
   dl.innerHTML = svgFor("download");
   dl.addEventListener("click", (e) => e.stopPropagation());
 
   const del = document.createElement("button");
+  del.type = "button";
   del.className = "img-btn del hold-btn";
   del.title = t("hold_delete");
-  del.setAttribute("aria-label", t("delete"));
+  del.setAttribute("aria-label", t("hold_delete"));
+  del.dataset.i18nTitle = "hold_delete";
+  del.dataset.i18nLabel = "hold_delete";
   del.innerHTML = svgFor("trash");
-  wireHoldButton(del, 600, () => deleteMoment(src), "hold_delete");
+  const canDelete = () => del.isConnected && !document.hidden &&
+    !del.closest("[hidden], .tab-hidden, details:not([open])");
+  wireHoldButton(del, 600, () => {
+    if (canDelete()) deleteMoment(src);
+  }, "hold_delete");
+
+  // Keyboard and assistive activation have no pointer hold. Require confirmation.
+  del.addEventListener("click", event => {
+    if (event.detail === 0 && canDelete() && confirm(t("confirm_delete"))) deleteMoment(src);
+  });
 
   actions.append(dl, del);
   fig.append(link, actions);
@@ -675,29 +834,43 @@ function momentTile(src, { large = false } = {}) {
 }
 
 function renderMoments(m) {
-  const word = m.count === 1 ? t("moments_one") : t("moments_many");
-  if (typeof dashboardUI === "undefined") setStat("#statCamera", `${m.count} ${word}`);
+  const hasCount = Number.isInteger(m.count) && m.count >= 0;
+  const word = t(m.count === 1 ? "moments_one" : "moments_many");
+  const countText = hasCount ? `${m.count.toLocaleString(lang)} ${word}` : "";
+  if (typeof dashboardUI === "undefined") setStat("#statCamera", countText);
 
+  const latestSrc = isMomentPath(m.latest) ? m.latest : "";
   const latest = $("#momentLatest");
-  if (m.latest) {
-    if (latest.dataset.src !== m.latest) {
-      latest.dataset.src = m.latest;
-      latest.innerHTML = "";
-      latest.appendChild(momentTile(m.latest, { large: true }));
-    }
+  if (!latestSrc || latest.dataset.src !== latestSrc) {
+    latest.dataset.src = latestSrc;
+    latest.replaceChildren(...(latestSrc ? [momentTile(latestSrc, { large: true })] : []));
+  }
+  $("#cameraEmpty").hidden = Boolean(latestSrc);
+
+  const time = $("#cameraLastTime");
+  const date = Number.isFinite(m.latest_at) ? new Date(m.latest_at * 1000) : null;
+  if (latestSrc && date && Number.isFinite(date.getTime())) {
+    time.dateTime = date.toISOString();
+    time.textContent = new Intl.DateTimeFormat(lang, { dateStyle: "short", timeStyle: "short" }).format(date);
+    time.hidden = false;
   } else {
-    latest.dataset.src = "";
-    latest.innerHTML = "";
+    time.removeAttribute("datetime");
+    time.textContent = "";
+    time.hidden = true;
   }
 
   const gallery = $("#momentGallery");
-  const recent = (m.recent || []).slice(0, 8);
-  const key = recent.join("|");
+  const recent = [...new Set(Array.isArray(m.recent) ? m.recent : [])]
+    .filter(src => src !== latestSrc && isMomentPath(src)).slice(0, 8);
+  const key = JSON.stringify(recent);
   if (gallery.dataset.key !== key) {
     gallery.dataset.key = key;
-    gallery.innerHTML = "";
-    recent.forEach((src) => gallery.appendChild(momentTile(src)));
+    gallery.replaceChildren(...recent.map(src => momentTile(src)));
   }
+  $("#cameraHistory").hidden = !recent.length;
+  const count = $("#cameraCount");
+  count.textContent = countText;
+  count.hidden = !hasCount;
 }
 
 async function sendPanelAlert(level) {
@@ -750,17 +923,6 @@ function syncSelectByName(sel, name) {
   }
 }
 
-function markActive(containerSel, name) {
-  document.querySelectorAll(`${containerSel} .pill`).forEach((b) => {
-    b.classList.toggle("active", name != null && (b.dataset.name || "").toLowerCase() === String(name).toLowerCase());
-  });
-}
-
-function setToggle(sel, on) {
-  const btn = document.querySelector(sel);
-  if (btn) btn.classList.toggle("on", on);
-}
-
 function renderAll(s) {
   if (lastStatus !== s) statusReceivedAt = Date.now();
   lastStatus = s;
@@ -773,7 +935,8 @@ function renderAll(s) {
 
 function setLive(ok) {
   $("#liveDot").className = `live-dot ${ok ? "ok" : "err"}`;
-  $("#liveText").textContent = ok ? t("live") : t("offline");
+  const label = ok ? t("live") : t("offline");
+  if ($("#liveText").textContent !== label) $("#liveText").textContent = label;
 }
 
 async function pollStatus() {
@@ -901,29 +1064,50 @@ function wireEvents() {
   $("#colorTemp").addEventListener("change", (e) =>
     act("POST", "/api/lights/control", { targets: targets(), color: String(e.target.value) }));
 
-  // Vacuum: simple actions (stop has its own hold-to-confirm below)
+  // Share a single start path so a room selection can never start whole-home cleaning.
+  async function startVacuum(btn) {
+    if (startingVacuum || loadingRooms || needsTarget || !lastStatus?.vacuum?.available || btn.disabled) return;
+    const targeted = selectedRooms.size > 0;
+    if (targeted !== (btn.id === "cleanRoomsBtn")) return;
+    const body = targeted ? { action: "room_sweep", value: [...selectedRooms].join(",") }
+      : { action: btn.dataset.vac };
+    startingVacuum = true;
+    renderVacuumTargets();
+    try {
+      await act("POST", "/api/vacuum/action", body, { btn, okMsg: t("done") });
+    } finally {
+      startingVacuum = false;
+      renderVacuumTargets();
+    }
+  }
   document.addEventListener("click", (e) => {
     const v = e.target.closest("[data-vac]");
+    if (v?.classList.contains("whole-home")) return startVacuum(v);
     if (v) act("POST", "/api/vacuum/action", { action: v.dataset.vac }, { btn: v });
   });
   $("#vacSuction").addEventListener("change", (e) =>
     act("POST", "/api/vacuum/action", { action: "suction", value: +e.target.value }));
   $("#vacWater").addEventListener("change", (e) =>
     act("POST", "/api/vacuum/action", { action: "water", value: +e.target.value }));
+  $("#vacVolume").addEventListener("input", e => showVacVolume(e.target.valueAsNumber));
   $("#vacVolume").addEventListener("change", (e) =>
     act("POST", "/api/vacuum/action", { action: "volume", value: +e.target.value }));
 
   // Vacuum stop: hold 600 ms to confirm (a fat-finger tap shows a hint instead).
-  wireHoldButton($("#vacStopBtn"), 600, () =>
-    act("POST", "/api/vacuum/action", { action: "stop" }, { btn: $("#vacStopBtn") }));
-
-  // Rooms
-  $("#cleanRoomsBtn").addEventListener("click", (e) => {
-    if (!selectedRooms.size) { toast(t("pick_rooms"), "bad"); return; }
-    act("POST", "/api/vacuum/action",
-      { action: "room_sweep", value: [...selectedRooms].join(",") },
-      { btn: e.currentTarget, okMsg: t("done") });
+  const stop = $("#vacStopBtn");
+  const stopVacuum = () => act("POST", "/api/vacuum/action", { action: "stop" }, { btn: stop });
+  wireHoldButton(stop, 600, stopVacuum);
+  stop.addEventListener("click", e => {
+    if (e.detail === 0 && confirm(t("confirm_stop"))) stopVacuum();
   });
+
+  $("#allRoomsBtn").addEventListener("click", () => {
+    selectedRooms.clear();
+    needsTarget = false;
+    if (roomNotice === "rooms_changed") roomNotice = "";
+    renderVacuumTargets();
+  });
+  $("#cleanRoomsBtn").addEventListener("click", e => startVacuum(e.currentTarget));
 
   // D-pad: press-and-hold drives continuously; release sends stop.
   document.querySelectorAll("[data-vac-remote]").forEach((btn) => wireDpadHold(btn));
@@ -937,29 +1121,36 @@ function wireEvents() {
     loadConsumables();
   });
 
-  // Air purifier
+  // Air purifier. Each choice sends one command. Only device status changes selection.
   document.addEventListener("click", (e) => {
-    const p = e.target.closest("[data-air-power]");
-    if (p) act("POST", "/api/purifier/action", { action: "power", value: p.dataset.airPower === "on" }, { btn: p });
-    const m = e.target.closest("[data-air-mode]");
-    if (m) act("POST", "/api/purifier/action", { action: "mode", value: +m.dataset.airMode }, { btn: m });
-    const f = e.target.closest("[data-air-fan]");
-    if (f) act("POST", "/api/purifier/action", { action: "fan", value: +f.dataset.airFan }, { btn: f });
-    const tg = e.target.closest("[data-air-toggle]");
-    if (tg) {
-      const next = !tg.classList.contains("on");
-      tg.classList.toggle("on", next); // optimistic; the next push corrects it on failure
-      act("POST", "/api/purifier/action", { action: tg.dataset.airToggle, value: next }, { btn: tg });
-    }
+    const btn = e.target.closest("[data-air-power], [data-air-mode], [data-air-screen], [data-air-fan], [data-air-toggle]");
+    if (!btn || btn.disabled || btn.classList.contains("pending")) return;
+    const { airPower, airMode, airScreen, airFan, airToggle } = btn.dataset;
+    const body = airPower ? { action: "power", value: airPower === "on" }
+      : airMode != null ? { action: "mode", value: +airMode }
+      : airScreen != null ? { action: "screen", value: +airScreen }
+      : airFan != null ? { action: "fan", value: +airFan }
+      : { action: airToggle, value: btn.getAttribute("aria-pressed") !== "true" };
+    act("POST", "/api/purifier/action", body, { btn });
   });
-  $("#airScreen").addEventListener("change", (e) =>
-    act("POST", "/api/purifier/action", { action: "screen", value: +e.target.value }));
-  $("#airFavSpeed").addEventListener("change", (e) =>
-    act("POST", "/api/purifier/action", { action: "favorite_speed", value: +e.target.value }));
-
-  // Camera
-  $("#captureBtn").addEventListener("click", () => capture(false));
-  $("#captureFlashBtn").addEventListener("click", () => capture(true));
+  const speed = $("#airFavSpeed");
+  // Keep keyboard focus while a write is pending, without queuing extra arrow presses.
+  let pendingSpeed = null;
+  speed.addEventListener("input", () => {
+    if (pendingSpeed !== null) speed.value = pendingSpeed;
+    showAirSpeed();
+  });
+  speed.addEventListener("change", async () => {
+    if (speed.disabled || pendingSpeed !== null) return;
+    const previous = lastStatus;
+    pendingSpeed = speed.valueAsNumber;
+    speed.setAttribute("aria-busy", "true");
+    const result = await act("POST", "/api/purifier/action",
+      { action: "favorite_speed", value: pendingSpeed }, { btn: speed });
+    pendingSpeed = null;
+    speed.removeAttribute("aria-busy");
+    if (result === null || previous !== lastStatus) renderAirControls(lastStatus?.purifier || {});
+  });
 
   // Panel alert (popup on the wall touch controller)
   $("#alertForm").addEventListener("submit", (e) => {
@@ -974,6 +1165,7 @@ function wireEvents() {
     btn.classList.remove("spin");
     void btn.offsetWidth;
     btn.classList.add("spin");
+    if (!$("#vacuumCard").classList.contains("tab-hidden")) loadRooms();
     pollStatus();
   });
 
@@ -1007,6 +1199,7 @@ function wireHoldButton(btn, ms, fire, hintKey = "hold_stop") {
     btn.style.removeProperty("--hold-ms");
   };
   btn.addEventListener("pointerdown", (e) => {
+    if (timer || e.isPrimary === false || e.button > 0) return;
     e.preventDefault();
     btn.style.setProperty("--hold-ms", `${ms}ms`);
     btn.classList.add("holding");
@@ -1130,32 +1323,18 @@ async function loadConsumables() {
 }
 
 async function loadRooms() {
+  if (loadingRooms || startingVacuum) return;
+  loadingRooms = true;
+  renderVacuumTargets();
   try {
     const r = await api("GET", "/api/vacuum/rooms");
-    if (r.available === false) return;
+    if (r.available === false) throw new Error();
     buildRoomChips(r.rooms || []);
-  } catch (_) { /* rooms stay hidden */ }
-}
-
-async function capture(flash) {
-  const btn = flash ? $("#captureFlashBtn") : $("#captureBtn");
-  const html = btn.innerHTML;
-  btn.innerHTML = svgFor("refresh") + `<span>${t("capturing")}</span>`;
-  btn.querySelector(".ic").style.animation = "spin 1s linear infinite";
-  btn.disabled = true;
-  try {
-    const res = await api("POST", "/api/camera/capture", { flash });
-    if (isMomentPath(res.image)) {
-      $("#momentLatest").replaceChildren(momentTile(res.image, { large: true }));
-      $("#momentLatest").dataset.src = "";  // let renderMoments rebuild with overlay actions
-    }
-    toast(t("captured"), "good");
-    if (!sseConnected) setTimeout(pollStatus, 250);
-  } catch (e) {
-    toast(e.message, "bad");
+  } catch {
+    buildRoomChips([], true);
   } finally {
-    btn.innerHTML = html;
-    btn.disabled = false;
+    loadingRooms = false;
+    renderVacuumTargets();
   }
 }
 
@@ -1401,11 +1580,14 @@ function wireHousehold(actions) {
   };
 }
 
-// --- tab routing for mobile bottom nav ---------------------------------------
+// --- dashboard navigation ---------------------------------------
 
 function initTabs() {
-  let current = "home", homeScroll = 0, homeFocus = null;
+  let current, homeScroll = 0, homeFocus = null;
   const tabs = document.querySelectorAll(".nav-tab");
+  $(".dashboard").addEventListener("animationend", event => {
+    if (event.animationName === "bump") event.target.classList.remove("bump");
+  });
   const cards = {
     home: ["#overviewAttention", ".dashboard", "#cleaningAirCard", "#panelAlertCard", "#routinesCard", "#preferencesCard"],
     lights: ["#lightsCard"],
@@ -1415,10 +1597,12 @@ function initTabs() {
     chat: ["#assistantCard"]
   };
 
-  function showTab(tabName, focusSelector) {
+  function showTab(tabName, focusSelector, source) {
+    const initializing = current === undefined;
+    const deepLink = focusSelector ? $(focusSelector) : null;
     if (current === "home" && tabName !== "home") {
       homeScroll = window.scrollY;
-      homeFocus = document.activeElement;
+      homeFocus = source;
     }
     const returning = current !== "home" && tabName === "home";
     current = tabName;
@@ -1448,17 +1632,24 @@ function initTabs() {
       });
     });
     
-    window.scrollTo({ top: returning ? homeScroll : 0, behavior: "instant" });
-    if (returning && homeFocus?.isConnected && homeFocus !== document.body) {
+    $("#cameraCard").dispatchEvent(new Event("camera-visibility"));
+    if (initializing) return;
+    if (returning && homeFocus?.isConnected && !homeFocus.closest("[hidden], .hidden, :disabled")) {
+      window.scrollTo({ top: homeScroll, behavior: "instant" });
       homeFocus.focus({ preventScroll: true });
-    } else if (focusSelector) {
-      const destination = $(focusSelector);
-      if (destination) {
-        if (!destination.matches("button, a, summary, input, select")) destination.setAttribute("tabindex", "-1");
-        destination.focus();
-        destination.scrollIntoView?.({ block: "nearest" });
-      }
+      homeFocus.scrollIntoView?.({ block: "nearest" });
+      return;
     }
+
+    const destination = deepLink || (tabName === "home"
+      ? $("#overviewAttention:not([hidden]) h2") || $(".dashboard")
+      : $(`${cards[tabName][0]} h2`));
+    if (destination) {
+      if (!destination.matches("button, a, summary, input, select")) destination.setAttribute("tabindex", "-1");
+      destination.focus({ preventScroll: true });
+    }
+    if (deepLink) deepLink.scrollIntoView?.({ block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   tabs.forEach(btn => {
@@ -1467,6 +1658,9 @@ function initTabs() {
     });
   });
 
+  document.querySelectorAll(".device-jump").forEach(button => {
+    button.onclick = () => showTab("appliances", `#${button.getAttribute("aria-controls")} h2`);
+  });
   showTab("home");
   return showTab;
 }
@@ -1491,10 +1685,6 @@ async function init() {
   }
   buildBulbGrid();
   buildDynamic();
-  if (caps.favorite_speed) {
-    const fs = $("#airFavSpeed");
-    fs.min = caps.favorite_speed.min; fs.max = caps.favorite_speed.max; fs.step = caps.favorite_speed.step;
-  }
   if (caps.chat) {
     $("#assistantCard").classList.remove("hidden");
     const chatTab = $('[data-tab="chat"]');

@@ -1,0 +1,252 @@
+/* Compact dashboard with a bottom navigation bar above the home indicator. */
+:root {
+  --radius: 18px;
+  --radius-inner: 12px;
+  --nav-clearance: calc(80px + env(safe-area-inset-bottom));
+  scroll-padding-top: calc(80px + env(safe-area-inset-top));
+}
+html, body { background-attachment: scroll; }
+body::before { display: none; }
+.brand .logo, .live-dot.ok, .badge, .card, .stat-line { animation: none; }
+.topbar {
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           10px max(12px, env(safe-area-inset-left));
+  margin-bottom: 12px;
+}
+.brand { gap: 9px; }
+.brand .logo { width: 38px; height: 38px; border-radius: 12px; }
+.brand .sub { display: none; }
+.brand h1 { font-size: 18px; }
+.live { gap: 6px; }
+.topbar-right { flex-shrink: 1; gap: 6px; min-width: 0; }
+.topbar .icon-btn { width: 44px; height: 44px; flex: none; padding: 0; }
+#setupLink { padding: 6px 10px; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
+#setupTitle { margin: 0; font-size: 22px; }
+main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 10px; }
+.dashboard { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.card.stat { padding: 9px 10px; }
+.stat-link { gap: 8px; }
+#routinesCard .card-head { flex-basis: 100%; }
+#routinesCard:not(:has(details[open])) { justify-content: space-between; }
+#routinesCard summary { font-size: 14px; }
+#routinesCard:not(:has(details[open])) .card-head { margin-block: 4px; }
+#overviewScene { font-size: 14px; }
+#preferencesCard .dashboard-options label { min-height: 44px; }
+@media (max-width: 374px) {
+  .stat-icon { width: 34px; height: 34px; }
+  .stat-icon .ic { width: 21px; height: 21px; }
+  #overviewScene { padding-inline: 6px; }
+  #preferencesCard .card-head h2 { font-size: 16px; }
+}
+.hint { font-size: 14px; }
+.subhead { font-size: 12px; margin: 14px 0 8px; }
+
+.bottom-nav {
+  left: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  padding: 6px max(4px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: 0 -4px 18px #07142914;
+  align-items: stretch;
+}
+.nav-tab { min-height: 54px; height: auto; gap: 2px; border-radius: 12px; }
+.nav-tab.active { background: var(--theme-control); }
+.nav-tab.active .nav-icon { background: transparent; }
+.nav-tab:focus-visible { outline-offset: -2px; }
+.toast { width: max-content; max-width: calc(100% - 24px); overflow-wrap: anywhere; }
+@media (max-width: 359px) {
+  .brand .logo { display: none; }
+  .nav-tab .nav-text { font-size: 11px; }
+}
+@media (max-height: 480px) {
+  :root { scroll-padding-top: 12px; }
+}
+
+/* Device controls and settings */
+.card { padding: 16px; }
+
+.card :is(.pill:not(.room-marker), summary) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.35;
+}
+
+.card:not(.stat) .btn-row.wrap > .pill {
+  flex-basis: 104px;
+  padding-inline: 10px;
+}
+
+.card-head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card summary { padding-block: 12px; }
+
+.card :is(input:not([type="checkbox"], [type="range"], [type="color"]), select, textarea) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--theme-control);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+:is(#lightingLibraryForm, #routineForm, #roomCard, #cameraTools, .xiaomi-fields) label:has(:is(select, textarea, input:not([type="checkbox"]))) {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+:is(#cleaningAirForm, #cameraTools, .xiaomi-fields, .dashboard-options, #mqttSettings) label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.card input[type="checkbox"] {
+  flex: 0 0 auto;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+:is(.xiaomi-fields, #mqttSettings) fieldset {
+  min-inline-size: 0;
+  margin: 12px 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:is(.xiaomi-fields, #mqttSettings) legend { max-inline-size: 100%; }
+:is(.xiaomi-fields, #routineParams) label + label { margin-block-start: 8px; }
+.xiaomi-fields .control-row > .pill { flex: 0 1 auto; align-self: flex-end; }
+.xiaomi-fields :is(fieldset, details) > .pill { margin-block-start: 8px; }
+.xiaomi-fields dd { margin: 0 0 8px; }
+.control-row label { flex: 1 1 112px; min-width: 0; font-size: 14px; }
+
+#lightingLibraryForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#lightingLibraryForm :is(label, .hint) { flex: 1 1 100%; min-width: 0; }
+#lightingLibraryForm > .pill { flex: 1 1 120px; }
+.lighting-entry .pill { margin-inline-end: 6px; margin-block-end: 4px; }
+#routineForm :is(#routineAction, #routineParams > *) { margin-block-end: 8px; }
+#routineList .btn-row { align-items: center; }
+#routineSteps { padding-inline-start: 24px; }
+#roomDeviceList .btn-row > .pill { flex: 1 1 0; padding-inline: 6px; }
+#roomDeviceList .btn-row > .pill:first-child { flex-grow: 1.4; }
+#roomCard .room-device-settings input { margin-inline-start: 0; }
+#roomSetup > label { margin-block-end: 8px; }
+#floorplanInput::file-selector-button {
+  min-height: 36px;
+  margin-inline-end: 8px;
+  padding-inline: 8px;
+  border: 1px solid var(--line-active);
+  border-radius: 6px;
+  background: var(--bg-elev-solid);
+  color: inherit;
+  font: inherit;
+}
+#alertForm { margin-block-start: 12px; }
+#alertForm input { margin-block-end: 0; }
+
+.bulb-grid { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; }
+.bulb { min-width: 0; padding: 12px 8px; }
+.bulb :is(.name, .meta) { max-width: 100%; }
+.lighting-actions { margin-block-start: 10px; }
+.slider-row { gap: 8px; }
+.slider-row.warm-cool span { flex: 0 0 auto; white-space: nowrap; }
+.card input[type="range"] {
+  --range-track: var(--theme-control);
+  display: block;
+  height: 44px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  touch-action: pan-y;
+}
+#lightsCard #colorTemp { background: transparent; --range-track: linear-gradient(90deg, #ffb46b, #fff6e8 50%, #cfe3ff); }
+[dir="rtl"] #lightsCard #colorTemp { --range-track: linear-gradient(270deg, #ffb46b, #fff6e8 50%, #cfe3ff); }
+.card input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--line-active);
+  border-radius: 999px;
+  background: var(--range-track);
+}
+.card input[type="range"]::-webkit-slider-thumb { margin-top: -9px; }
+.card input[type="range"]::-moz-range-track {
+  height: 8px;
+  border: 1px solid var(--line-active);
+  border-radius: 999px;
+  background: var(--range-track);
+}
+.color-pick {
+  min-height: 44px;
+  padding-block: 0;
+  padding-inline: 6px 10px;
+  background: var(--theme-control);
+}
+.color-pick input[type="color"], .chip { width: 44px; height: 44px; }
+.chips { min-width: 0; gap: 4px; }
+@media (max-width: 389px) {
+  .chips { gap: 8px; max-width: 200px; }
+}
+
+.readout { gap: 8px; }
+.readout .metric { padding: 10px; }
+#airHistory table { table-layout: fixed; font-size: 13px; }
+#airHistory th, #airHistory td { padding: 6px 2px; border-block-end: 1px solid var(--line); }
+#airHistory :is(th, td):first-child { width: 27%; }
+#airHistory :is(th, td):nth-child(2) { width: 33%; }
+
+#cameraCard .card-head { margin-bottom: 10px; }
+#cameraActions .pill { font-size: 13px; }
+#cameraTools { margin-block-start: 10px; }
+#cameraTools > details { margin-block-start: 8px; border-block-start: 1px solid var(--line); }
+#cameraTools .pill { margin-block-end: 6px; margin-inline-end: 4px; }
+#cameraTools :is(p, ul):empty { display: none; }
+#cameraTools textarea { resize: vertical; }
+#cameraTools ul { padding-inline-start: 20px; }
+#cameraTools a:not(.img-btn, .gallery-item > a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+#cameraCard .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#cameraCard .gallery-item > a { border-radius: 12px; }
+#cameraCard .gallery .img-actions {
+  position: static;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-block-start: 4px;
+}
+.img-btn {
+  width: 44px;
+  height: 44px;
+  background: #070a16;
+  color: #f0f4fc;
+}
+.gallery .img-btn {
+  background: var(--theme-control);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+#deviceSettings { padding-inline-start: 20px; }
+#deviceSettings li + li { margin-block-start: 6px; }
+#addresses { direction: ltr; text-align: start; }
+#backHome { flex: 0 0 auto; min-height: 44px; }

@@ -409,15 +409,16 @@ def _parse_room_list(raw) -> list[dict]:
 
     Accepts miio action-result dicts, JSON strings, ``"1:Living,2:Kitchen"``
     strings, or plain id lists. Returns ``[{"id", "name"}, ...]``; empty when
-    nothing recognizable was found (the UI then hides the rooms section).
+    nothing recognizable was found.
     """
     value = raw
-    if isinstance(value, dict):
+    if isinstance(value, dict) and ("out" in value or "code" in value):
         out = value.get("out")
-        if isinstance(out, (list, tuple)) and out:
-            value = out[0]
-            if isinstance(value, dict) and "value" in value:
-                value = value["value"]
+        if value.get("code", 0) != 0 or not isinstance(out, (list, tuple)) or not out:
+            return []
+        value = out[0]
+        if isinstance(value, dict) and "value" in value:
+            value = value["value"]
 
     rooms: list[dict] = []
 
@@ -452,7 +453,8 @@ def _parse_room_list(raw) -> list[dict]:
     elif isinstance(items, list):
         for item in items:
             if isinstance(item, dict):
-                rid = item.get("id") or item.get("roomId") or item.get("room_id")
+                rid = next((item.get(key) for key in ("id", "roomId", "room_id")
+                            if item.get(key) not in (None, "")), None)
                 name = item.get("name") or item.get("roomName") or item.get("room_name")
                 if rid is not None:
                     _add(rid, name)
