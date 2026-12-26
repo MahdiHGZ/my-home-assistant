@@ -140,7 +140,7 @@ def install():
     lights.discover_bulbs = lambda **kw: []
     for adapter, state in (
         (vac, dict(status=int(vac.Status.CHARGING), battery=94, suction_level=1, fault=0, cleaning_time=12,
-                   cleaning_area=18, water_state=1, mop_route=0, repeat_clean=False, dnd_enabled=False,
+                   cleaning_area=18, volume=4, water_state=1, mop_route=0, repeat_clean=False, dnd_enabled=False,
                    dnd_start_hour=22, dnd_start_minute=0, dnd_end_hour=8, dnd_end_minute=0, timezone=0,
                    main_brush_life=87, side_brush_life=74, hypa_life=90)),
         (air, dict(power=True, pm25=9, temperature=22.5, humidity=44, mode=0, fan_level=1, filter_life=81,

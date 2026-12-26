@@ -80,6 +80,22 @@ async function checkCamera(page, touch) {
   ), "Earlier shots exclude the latest capture");
 }
 
+async function checkVacuumRooms(page, touch) {
+  const activate = selector => touch ? page.locator(selector).tap() : page.locator(selector).press("Enter");
+  await activate('#roomChips [data-room-id="2"]');
+  assert.ok(await page.locator("#cleanRoomsBtn").isVisible());
+  assert.equal(await page.locator(".vacuum-actions .whole-home:visible").count(), 0);
+  await checkControls(page);
+  const sent = page.waitForRequest(request => request.url().endsWith("/api/vacuum/action"));
+  await activate("#cleanRoomsBtn");
+  assert.deepEqual((await sent).postDataJSON(), {action: "room_sweep", value: "2"});
+  await page.locator("#overviewPause:not([hidden])").waitFor({state: "attached"});
+  await activate('#vacuumCard [data-vac="dock"]');
+  await page.locator("#overviewPause[hidden]").waitFor({state: "attached"});
+  await activate("#allRoomsBtn");
+  assert.equal(await page.locator(".vacuum-actions .whole-home:visible").count(), 3);
+}
+
 async function checkPhone(page) {
   const nav = name => page.locator(`[data-tab="${name}"]`);
   const home = nav("home");
@@ -105,7 +121,7 @@ async function checkPhone(page) {
     < document.querySelector(".dpad .right").getBoundingClientRect().x));
   await checkControls(page);
   assert.ok(await page.locator(".vacuum-actions").evaluate(group =>
-    new Set([...group.children].map(button => button.offsetTop)).size === 2
+    new Set([...group.children].filter(button => !button.hidden).map(button => button.offsetTop)).size === 2
   ), "Vacuum actions fit in two rows");
 
   for (const tab of ["lights", "rooms", "camera"]) {
@@ -144,6 +160,7 @@ async function checkDesktop(page) {
     const rail = document.documentElement.dir === "rtl" ? nav.left >= main.right : nav.right <= main.left;
     return rail && air.top === vacuum.top && (air.right <= vacuum.left || vacuum.right <= air.left);
   }), "Desktop rail and both appliances fit side by side");
+  await checkVacuumRooms(page, false);
   await checkPurifier(page, false);
   for (const [tab, left, right] of [
     ["lights", ".lighting-targets", ".lighting-controls"],

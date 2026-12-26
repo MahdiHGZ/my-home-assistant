@@ -317,22 +317,28 @@
         </div>
         <div id="vacuumReadout" class="readout">—</div>
 
+        <div id="roomsWrap" role="group" aria-labelledby="cleaningTarget">
+          <div class="subhead" id="cleaningTarget" data-i18n="cleaning_target">Clean where?</div>
+          <div class="vacuum-targets">
+            <button type="button" class="pill" id="allRoomsBtn" aria-pressed="true">
+              <i data-icon="home"></i><span data-i18n="whole_home">Whole home</span>
+            </button>
+            <div id="roomChips"></div>
+          </div>
+          <p id="vacRoomStatus" class="hint" role="status"></p>
+        </div>
+
         <div class="vacuum-actions">
-          <button class="pill" data-vac="sweep"><i data-icon="brush"></i> <span data-i18n="sweep">Sweep</span></button>
-          <button class="pill" data-vac="mop"><i data-icon="droplet"></i> <span data-i18n="mop">Mop</span></button>
-          <button class="pill" data-vac="sweep_mop"><i data-icon="sparkles"></i> <span data-i18n="both">Both</span></button>
+          <button class="pill whole-home" disabled data-vac="sweep"><i data-icon="brush"></i> <span data-i18n="sweep">Sweep</span></button>
+          <button class="pill whole-home" disabled data-vac="mop"><i data-icon="droplet"></i> <span data-i18n="mop">Mop</span></button>
+          <button class="pill whole-home" disabled data-vac="sweep_mop"><i data-icon="sparkles"></i> <span data-i18n="both">Both</span></button>
+          <button class="pill" id="cleanRoomsBtn" hidden disabled>
+            <i data-icon="brush"></i><span data-i18n="clean_rooms">Sweep selected rooms</span><bdi id="roomCount"></bdi>
+          </button>
           <button class="pill" data-vac="pause"><i data-icon="pause"></i> <span data-i18n="pause">Pause</span></button>
           <button class="pill danger hold-btn" id="vacStopBtn"><i data-icon="square"></i> <span data-i18n="stop">Stop</span></button>
           <button class="pill" data-vac="dock"><i data-icon="home"></i> <span data-i18n="dock">Dock</span></button>
           <button class="pill" data-vac="find_me"><i data-icon="bell"></i> <span data-i18n="find">Find</span></button>
-        </div>
-
-        <div id="roomsWrap" class="hidden">
-          <div class="subhead" data-i18n="rooms">Rooms</div>
-          <div id="roomChips" class="btn-row wrap"></div>
-          <div class="btn-row wrap">
-            <button class="pill" id="cleanRoomsBtn"><i data-icon="brush"></i> <span data-i18n="clean_rooms">Clean selected rooms</span></button>
-          </div>
         </div>
 
         <div class="control-row">
@@ -344,7 +350,10 @@
           </label>
         </div>
 
-        <div class="subhead" data-i18n="volume">Volume</div>
+        <div class="vac-volume">
+          <label class="subhead" for="vacVolume" data-i18n="volume">Volume</label>
+          <output id="vacVolumeValue" for="vacVolume">—</output>
+        </div>
         <input type="range" id="vacVolume" min="0" max="10" step="1" value="5" data-i18n-label="volume" aria-label="Vacuum volume" />
 
         <div class="subhead" data-i18n="drive">Manual drive</div>

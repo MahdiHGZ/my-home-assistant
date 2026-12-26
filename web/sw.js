@@ -2,7 +2,7 @@
    API and camera images are always network-only. */
 "use strict";
 
-const VERSION = "coukab-v14";
+const VERSION = "coukab-v15";
 const SHELL = ["/", "/static/style.css", "/static/mobile.css", "/static/desktop.css", "/static/app.js", "/static/camera.js", "/static/dashboard.js", "/static/xiaomi.js", "/static/setup.js", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (e) => {

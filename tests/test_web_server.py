@@ -484,6 +484,27 @@ class ParseRoomListTests(unittest.TestCase):
             {"id": "2", "name": "Kitchen"},
         ])
 
+    def test_zero_room_id_is_preserved(self):
+        for key in ("id", "roomId", "room_id"):
+            self.assertEqual(web_server._parse_room_list([{key: 0, "name": "Hall"}]),
+                             [{"id": "0", "name": "Hall"}])
+
+    def test_failed_room_action_is_not_a_room_mapping(self):
+        for raw in ({"code": -1}, {"code": 0, "out": []}, {"code": -1, "out": ["1:Hall"]}):
+            self.assertEqual(web_server._parse_room_list(raw), [])
+
+    def test_room_commands_use_serialized_transport_and_keep_parameters(self):
+        device = mock.Mock()
+        with mock.patch.object(vacuum, "_get_prop", return_value=7), \
+                mock.patch.object(vacuum._HELPER, "call_action", wraps=vacuum._HELPER.call_action) as send:
+            vacuum.get_room_list(device)
+            vacuum.start_room_sweep("0,3", device)
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual(device.call_action_by.call_args_list, [
+            mock.call(10, 13, [{"piid": 2, "value": 7}]),
+            mock.call(2, 7, [{"piid": 10, "value": "0,3"}]),
+        ])
+
     def test_colon_pair_string(self):
         self.assertEqual(web_server._parse_room_list("1:Living, 2:Kitchen"), [
             {"id": "1", "name": "Living"},

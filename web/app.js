@@ -112,7 +112,9 @@ const I18N = {
     party_fx: "Party & effects", party: "Party", prev: "Prev", cycle: "Cycle", next: "Next",
     random: "Random", each: "Each", full: "Full", all_off: "All off", undo: "Undo",
     pattern: "Dance pattern",
-    rooms: "Rooms", clean_rooms: "Clean selected rooms", pick_rooms: "Select at least one room",
+    rooms: "Rooms", cleaning_target: "Clean where?", whole_home: "Whole home", clean_rooms: "Sweep selected rooms",
+    rooms_changed: "Room list changed. Choose your target again.", rooms_offline: "Rooms unavailable. Refresh to retry.",
+    no_rooms: "No rooms on this map", confirm_stop: "Stop the vacuum?", cleaning_time: "Cleaning time", minutes: "min",
     sweep: "Sweep", mop: "Mop", both: "Both", pause: "Pause", stop: "Stop",
     dock: "Dock", find: "Find", suction: "Suction", water: "Water",
     volume: "Volume", drive: "Manual drive", maintenance: "Maintenance",
@@ -154,7 +156,9 @@ const I18N = {
     party_fx: "پارتی و افکت‌ها", party: "پارتی", prev: "قبلی", cycle: "چرخه", next: "بعدی",
     random: "تصادفی", each: "هرکدام", full: "کامل", all_off: "همه خاموش", undo: "واگرد",
     pattern: "الگوی رقص نور",
-    rooms: "اتاق‌ها", clean_rooms: "نظافت اتاق‌های انتخابی", pick_rooms: "حداقل یک اتاق انتخاب کنید",
+    rooms: "اتاق‌ها", cleaning_target: "محل نظافت", whole_home: "کل خانه", clean_rooms: "جاروی اتاق‌های انتخابی",
+    rooms_changed: "فهرست اتاق‌ها تغییر کرد. دوباره انتخاب کنید.", rooms_offline: "اتاق‌ها در دسترس نیستند. دوباره بارگذاری کنید.",
+    no_rooms: "اتاقی در نقشه نیست", confirm_stop: "جاروبرقی متوقف شود؟", cleaning_time: "زمان نظافت", minutes: "دقیقه",
     sweep: "جارو", mop: "تی", both: "هردو", pause: "مکث", stop: "توقف",
     dock: "بازگشت", find: "پیداکن", suction: "مکش", water: "آب",
     volume: "صدا", drive: "هدایت دستی", maintenance: "قطعات مصرفی",
@@ -501,24 +505,66 @@ function buildPatternRow() {
   });
 }
 
-function buildRoomChips(rooms) {
-  const wrap = $("#roomsWrap");
+let roomNotice = "";
+let loadingRooms = false;
+let needsTarget = false;
+let startingVacuum = false;
+function renderVacuumTargets(available = lastStatus?.vacuum?.available) {
+  const targeted = selectedRooms.size > 0;
+  const blocked = !available || startingVacuum || needsTarget || loadingRooms;
+  const all = $("#allRoomsBtn");
+  all.setAttribute("aria-pressed", String(!targeted && !needsTarget));
+  all.disabled = startingVacuum || loadingRooms;
+  for (const btn of $("#roomChips").children) {
+    btn.setAttribute("aria-pressed", String(selectedRooms.has(btn.dataset.roomId)));
+    btn.disabled = startingVacuum || loadingRooms;
+  }
+  for (const btn of document.querySelectorAll(".vacuum-actions .whole-home")) {
+    btn.hidden = targeted;
+    btn.disabled = blocked || targeted;
+  }
+  const start = $("#cleanRoomsBtn");
+  start.hidden = !targeted;
+  start.disabled = blocked || !targeted;
+  $("#roomCount").textContent = targeted ? selectedRooms.size.toLocaleString(lang) : "";
+  const notice = $("#vacRoomStatus");
+  const text = loadingRooms ? t("loading") : roomNotice ? t(roomNotice) : "";
+  if (notice.textContent !== text) notice.textContent = text;
+}
+
+function buildRoomChips(rooms, failed = false) {
   const row = $("#roomChips");
-  row.innerHTML = "";
-  if (!rooms || !rooms.length) { wrap.classList.add("hidden"); return; }
-  rooms.forEach((r) => {
-    const btn = document.createElement("button");
-    btn.className = "pill toggle";
-    btn.append(element("span", "", r.name));
-    btn.dataset.roomId = r.id;
+  const names = new Map();
+  for (const room of rooms) {
+    const id = String(room.id ?? "").trim();
+    if (id && !id.includes(",")) names.set(id, room.name || id);
+  }
+  // A refreshed map may have reassigned or removed an ID.
+  for (const btn of row.children) {
+    if (selectedRooms.has(btn.dataset.roomId) && names.get(btn.dataset.roomId) !== btn.textContent) {
+      selectedRooms.clear();
+      needsTarget = true;
+      break;
+    }
+  }
+  roomNotice = failed ? "rooms_offline" : needsTarget ? "rooms_changed" : names.size ? "" : "no_rooms";
+  row.replaceChildren();
+  for (const [id, name] of names) {
+    const btn = element("button", "pill");
+    btn.type = "button";
+    btn.innerHTML = svgFor("rooms");
+    btn.append(element("bdi", "", name));
+    btn.dataset.roomId = id;
     btn.onclick = () => {
-      if (selectedRooms.has(r.id)) selectedRooms.delete(r.id);
-      else selectedRooms.add(r.id);
-      btn.classList.toggle("on", selectedRooms.has(r.id));
+      if (selectedRooms.has(id)) selectedRooms.delete(id);
+      else selectedRooms.add(id);
+      needsTarget = false;
+      roomNotice = "";
+      renderVacuumTargets();
     };
-    row.appendChild(btn);
-  });
-  wrap.classList.remove("hidden");
+    row.append(btn);
+  }
+  renderVacuumTargets();
 }
 
 function buildDynamic() {
@@ -618,7 +664,20 @@ function renderLights(l) {
   });
 }
 
+function showVacVolume(value) {
+  const label = value == null ? "—" : value.toLocaleString(lang) + " / 10";
+  const output = $("#vacVolumeValue");
+  if (output.value !== label) output.value = label;
+}
+
 function renderVacuum(v) {
+  renderVacuumTargets(v.available);
+  const volume = $("#vacVolume");
+  if (!v.available || !volume.matches(":active")) {
+    if (v.available && v.volume != null) volume.value = v.volume;
+    showVacVolume(v.available ? v.volume : null);
+  }
+  for (const control of [volume, $("#vacSuction"), $("#vacWater")]) control.disabled = !v.available;
   const out = $("#vacuumReadout");
   if (!v.available) {
     out.className = "readout unavailable";
@@ -630,7 +689,7 @@ function renderVacuum(v) {
   const parts = [];
   if (v.battery != null) parts.push(metric(t("m_battery"), `${v.battery.toLocaleString(lang)}%`, { icon: "battery" }));
   if (v.status != null) parts.push(metric(t("m_status"), trName(v.status)));
-  if (v.suction_level != null) parts.push(metric(t("m_suction"), trName(v.suction_level)));
+  if (v.cleaning_time != null) parts.push(metric(t("cleaning_time"), `${v.cleaning_time.toLocaleString(lang)} ${t("minutes")}`, { icon: "history" }));
   if (v.cleaning_area != null) parts.push(metric(t("m_area"), `${v.cleaning_area.toLocaleString(lang)} m²`, { icon: "area" }));
   if (Number(v.fault) !== 0 && v.fault) {
     const fault = typeof dashboardUI === "undefined" ? v.fault : dashboardUI.fault(v.fault);
@@ -641,7 +700,6 @@ function renderVacuum(v) {
     v.battery == null ? [] : [["battery", t("m_battery"), `${v.battery.toLocaleString(lang)}%`]]);
   syncSelectByName($("#vacSuction"), v.suction_level);
   syncSelectByName($("#vacWater"), v.water_state);
-  if (v.volume != null && document.activeElement !== $("#vacVolume")) $("#vacVolume").value = v.volume;
 }
 
 function showAirSpeed() {
@@ -1006,29 +1064,50 @@ function wireEvents() {
   $("#colorTemp").addEventListener("change", (e) =>
     act("POST", "/api/lights/control", { targets: targets(), color: String(e.target.value) }));
 
-  // Vacuum: simple actions (stop has its own hold-to-confirm below)
+  // Share a single start path so a room selection can never start whole-home cleaning.
+  async function startVacuum(btn) {
+    if (startingVacuum || loadingRooms || needsTarget || !lastStatus?.vacuum?.available || btn.disabled) return;
+    const targeted = selectedRooms.size > 0;
+    if (targeted !== (btn.id === "cleanRoomsBtn")) return;
+    const body = targeted ? { action: "room_sweep", value: [...selectedRooms].join(",") }
+      : { action: btn.dataset.vac };
+    startingVacuum = true;
+    renderVacuumTargets();
+    try {
+      await act("POST", "/api/vacuum/action", body, { btn, okMsg: t("done") });
+    } finally {
+      startingVacuum = false;
+      renderVacuumTargets();
+    }
+  }
   document.addEventListener("click", (e) => {
     const v = e.target.closest("[data-vac]");
+    if (v?.classList.contains("whole-home")) return startVacuum(v);
     if (v) act("POST", "/api/vacuum/action", { action: v.dataset.vac }, { btn: v });
   });
   $("#vacSuction").addEventListener("change", (e) =>
     act("POST", "/api/vacuum/action", { action: "suction", value: +e.target.value }));
   $("#vacWater").addEventListener("change", (e) =>
     act("POST", "/api/vacuum/action", { action: "water", value: +e.target.value }));
+  $("#vacVolume").addEventListener("input", e => showVacVolume(e.target.valueAsNumber));
   $("#vacVolume").addEventListener("change", (e) =>
     act("POST", "/api/vacuum/action", { action: "volume", value: +e.target.value }));
 
   // Vacuum stop: hold 600 ms to confirm (a fat-finger tap shows a hint instead).
-  wireHoldButton($("#vacStopBtn"), 600, () =>
-    act("POST", "/api/vacuum/action", { action: "stop" }, { btn: $("#vacStopBtn") }));
-
-  // Rooms
-  $("#cleanRoomsBtn").addEventListener("click", (e) => {
-    if (!selectedRooms.size) { toast(t("pick_rooms"), "bad"); return; }
-    act("POST", "/api/vacuum/action",
-      { action: "room_sweep", value: [...selectedRooms].join(",") },
-      { btn: e.currentTarget, okMsg: t("done") });
+  const stop = $("#vacStopBtn");
+  const stopVacuum = () => act("POST", "/api/vacuum/action", { action: "stop" }, { btn: stop });
+  wireHoldButton(stop, 600, stopVacuum);
+  stop.addEventListener("click", e => {
+    if (e.detail === 0 && confirm(t("confirm_stop"))) stopVacuum();
   });
+
+  $("#allRoomsBtn").addEventListener("click", () => {
+    selectedRooms.clear();
+    needsTarget = false;
+    if (roomNotice === "rooms_changed") roomNotice = "";
+    renderVacuumTargets();
+  });
+  $("#cleanRoomsBtn").addEventListener("click", e => startVacuum(e.currentTarget));
 
   // D-pad: press-and-hold drives continuously; release sends stop.
   document.querySelectorAll("[data-vac-remote]").forEach((btn) => wireDpadHold(btn));
@@ -1086,6 +1165,7 @@ function wireEvents() {
     btn.classList.remove("spin");
     void btn.offsetWidth;
     btn.classList.add("spin");
+    if (!$("#vacuumCard").classList.contains("tab-hidden")) loadRooms();
     pollStatus();
   });
 
@@ -1243,11 +1323,19 @@ async function loadConsumables() {
 }
 
 async function loadRooms() {
+  if (loadingRooms || startingVacuum) return;
+  loadingRooms = true;
+  renderVacuumTargets();
   try {
     const r = await api("GET", "/api/vacuum/rooms");
-    if (r.available === false) return;
+    if (r.available === false) throw new Error();
     buildRoomChips(r.rooms || []);
-  } catch (_) { /* rooms stay hidden */ }
+  } catch {
+    buildRoomChips([], true);
+  } finally {
+    loadingRooms = false;
+    renderVacuumTargets();
+  }
 }
 
 async function onChat(e) {
